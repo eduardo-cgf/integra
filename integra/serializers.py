@@ -50,3 +50,26 @@ class EventoSerializer(serializers.ModelSerializer):
     class Meta:
         model = Evento
         fields = '__all__'
+
+    def validate(self, data):
+        if 'presentes' in data:
+            atividade = data.get('atividade') or (self.instance.atividade if self.instance else None)
+            if atividade:
+                setores_atividade = set(atividade.setores.values_list('id', flat=True))
+                if setores_atividade:
+                    invalidos = []
+
+                    for integrante in data['presentes']:
+                        setores_integrante = set(integrante.setores.values_list('id', flat=True))
+                        if not setores_integrante.intersection(setores_atividade):
+                            invalidos.append(integrante.nome)
+
+                    if invalidos:
+                        raise serializers.ValidationError({
+                            'presentes': (
+                                f'Os seguintes integrantes não pertencem a nenhum setor da atividade '
+                                f'"{atividade.nome}": {", ".join(invalidos)}.'
+                            )
+                        })
+
+        return data

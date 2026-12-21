@@ -104,6 +104,22 @@ def validar_setor_na_inscricao(sender, instance, action, pk_set, **kwargs):
                     f'O integrante "{instance.nome}" não pertence a nenhum setor da atividade "{atividade.nome}".'
                 )
 
+@receiver(m2m_changed, sender=Evento.presentes.through)
+def validar_setor_na_presenca(sender, instance, action, pk_set, **kwargs):
+    if action == 'pre_add' and pk_set:
+        setores_atividade = set(instance.atividade.setores.values_list('id', flat=True))
+        if (setores_atividade is None) or (not setores_atividade):
+            return  
+        
+        integrantes = Integrante.objects.filter(pk__in=pk_set).prefetch_related('setores')
+
+        for integrante in integrantes:
+            setores_integrante = set(integrante.setores.values_list('id', flat=True))
+            if not setores_integrante.intersection(setores_atividade):
+                raise ValidationError(
+                    f'O integrante "{integrante.nome}" não pertence a nenhum setor da atividade "{instance.atividade.nome}".'
+                )
+
 @receiver(m2m_changed, sender=Integrante.setores.through)
 def remover_atividades_ao_sair_do_setor(sender, instance, action, pk_set, **kwargs):
     if action in ('post_remove', 'post_clear'):
