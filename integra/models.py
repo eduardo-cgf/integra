@@ -3,17 +3,39 @@ from django.core.exceptions import ValidationError
 from django.db.models.signals import m2m_changed
 from django.dispatch import receiver
 
-class Setor(models.Model):
-    nome = models.CharField(max_length=100)
-    descricao = models.TextField(blank=True, null=True)
 
-    class Meta:
-        verbose_name = 'Setor'
-        verbose_name_plural = 'Setores'
-        ordering = ['nome']
+class NomeSetor(models.TextChoices):
+    # Setores da mocidade
+    DIRETORIA = 'DIRETORIA', 'Diretoria'
+    ESPORTE_E_LAZER = 'ESPORTE_E_LAZER', 'Esporte e Lazer'
+    SETOR_DE_ASSUNTOS_DOUTRINARIOS = 'SETOR_DE_ASSUNTOS_DOUTRINARIOS', 'Setor de Assuntos Doutrinários'
+    PROMOCOES = 'PROMOCOES', 'Promoções'
+    ARTES = 'ARTES', 'Artes'
+    RELACOES_FRATERNAS = 'RELACOES_FRATERNAS', 'Relações Fraternas'
+    PROMOCOES_SOCIAIS = 'PROMOCOES_SOCIAIS', 'Promoções Sociais'
+
+
+class Setor(models.Model):
+    nome = models.CharField(
+        max_length=50,
+        choices=NomeSetor.choices,
+        unique=True,
+    )
+    descricao = models.TextField(blank=True, default='')
+
+    def clean(self):
+        super().clean()
+        if self.nome not in NomeSetor.values:
+            raise ValidationError({
+                'nome': 'Setor inválido. Novos setores só podem ser definidos no enum NomeSetor.'
+            })
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        super().save(*args, **kwargs)
 
     def __str__(self):
-        return self.nome
+        return self.get_nome_display()
 
 
 class Atividade(models.Model):

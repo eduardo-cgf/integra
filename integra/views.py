@@ -8,7 +8,7 @@ from .serializers import (
 )
 
 
-class SetorViewSet(viewsets.ModelViewSet):
+class SetorViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Setor.objects.all()
     serializer_class = SetorSerializer
     search_fields = ['nome', 'descricao']

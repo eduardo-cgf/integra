@@ -1,0 +1,178 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Integra — MEAC</title>
+    <link rel="icon" type="image/png" href="{% static 'integra/img/SimboloMeac.png' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'integra/css/style.css' %}">
+</head>
+<body>
+    <div class="meac-stripe"></div>
+
+    <!-- Barra superior (aparece só depois do login) -->
+    <header id="navbar" class="navbar oculto">
+        <div class="brand">
+            <img src="{% static 'integra/img/SimboloMeac.png' %}" alt="Símbolo MEAC">
+            <div>
+                <div class="brand-title">Integra</div>
+                <div class="brand-sub">Aprendizes do Caminho</div>
+            </div>
+        </div>
+        <button id="btn-sair" class="btn btn-outline">Sair</button>
+    </header>
+
+    <main class="container">
+        <!-- Tela de Login -->
+        <section id="login-box" class="card login-card">
+            <img src="{% static 'integra/img/LogoMEAC.png' %}" alt="Mocidade Espírita Aprendizes do Caminho" class="login-logo">
+            <p class="login-subtitle">Sistema <strong>Integra</strong> — Gestão da mocidade</p>
+
+            <form id="login-form" class="login-form">
+                <input type="text" id="username" placeholder="Usuário" required>
+                <input type="password" id="password" placeholder="Senha" required>
+                <button type="submit" class="btn btn-primary">Entrar</button>
+            </form>
+            <p id="login-erro" class="erro"></p>
+        </section>
+
+        <!-- Área logada -->
+        <section id="app-box" class="card oculto">
+            <div class="card-header">
+                <h2>Integrantes</h2>
+                <button id="btn-carregar" class="btn btn-primary">Atualizar lista</button>
+            </div>
+            <p id="app-erro" class="erro"></p>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nome</th>
+                            <th>E-mail</th>
+                            <th>Aniversário</th>
+                            <th>Setores</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-integrantes"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        Mocidade Espírita Aprendizes do Caminho ·
+        <span class="footer-tagline">De coração pra você!</span>
+    </footer>
+
+    <script>
+        const navbar = document.getElementById('navbar');
+        const loginBox = document.getElementById('login-box');
+        const appBox = document.getElementById('app-box');
+        const loginErro = document.getElementById('login-erro');
+        const appErro = document.getElementById('app-erro');
+        const tabela = document.getElementById('tabela-integrantes');
+        const coresBadges = ['badge-blue', 'badge-green', 'badge-yellow', 'badge-purple', 'badge-red'];
+
+        function getToken() {
+            return localStorage.getItem('access_token');
+        }
+
+        function atualizarTela() {
+            if (getToken()) {
+                loginBox.classList.add('oculto');
+                navbar.classList.remove('oculto');
+                appBox.classList.remove('oculto');
+                carregarIntegrantes();
+            } else {
+                loginBox.classList.remove('oculto');
+                navbar.classList.add('oculto');
+                appBox.classList.add('oculto');
+            }
+        }
+
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            loginErro.textContent = '';
+
+            const resp = await fetch('/api/token/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    username: document.getElementById('username').value,
+                    password: document.getElementById('password').value,
+                }),
+            });
+
+            if (!resp.ok) {
+                loginErro.textContent = 'Usuário ou senha inválidos.';
+                return;
+            }
+
+            const data = await resp.json();
+            localStorage.setItem('access_token', data.access);
+            atualizarTela();
+        });
+
+        async function carregarIntegrantes() {
+            appErro.textContent = '';
+            tabela.innerHTML = '';
+
+            const resp = await fetch('/api/integrantes/', {
+                headers: { 'Authorization': `Bearer ${getToken()}` },
+            });
+
+            if (resp.status === 401) {
+                localStorage.removeItem('access_token');
+                atualizarTela();
+                return;
+            }
+
+            if (!resp.ok) {
+                appErro.textContent = `Erro ao carregar dados (${resp.status}).`;
+                return;
+            }
+
+            const data = await resp.json();
+            data.results.forEach((item) => {
+                const tr = document.createElement('tr');
+
+                const valores = [item.id, item.nome, item.email ?? '-', item.data_aniversario ?? '-'];
+                valores.forEach((valor) => {
+                    const td = document.createElement('td');
+                    td.textContent = valor;
+                    tr.appendChild(td);
+                });
+
+                const tdSetores = document.createElement('td');
+                if (item.setores.length === 0) {
+                    tdSetores.textContent = '-';
+                } else {
+                    item.setores.forEach((setorId) => {
+                        const badge = document.createElement('span');
+                        badge.className = `badge ${coresBadges[setorId % coresBadges.length]}`;
+                        badge.textContent = `Setor ${setorId}`;
+                        tdSetores.appendChild(badge);
+                    });
+                }
+                tr.appendChild(tdSetores);
+
+                tabela.appendChild(tr);
+            });
+        }
+
+        document.getElementById('btn-carregar').addEventListener('click', carregarIntegrantes);
+        document.getElementById('btn-sair').addEventListener('click', () => {
+            localStorage.removeItem('access_token');
+            atualizarTela();
+        });
+
+        atualizarTela();
+    </script>
+</body>
+</html>

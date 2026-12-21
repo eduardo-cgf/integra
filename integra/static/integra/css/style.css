@@ -1,0 +1,264 @@
+:root {
+    --meac-blue: #0077b6;
+    --meac-blue-dark: #005b8c;
+    --meac-green: #76b82a;
+    --meac-yellow: #ffc200;
+    --meac-red: #d61a1a;
+    --meac-purple: #6b5ba6;
+    --meac-orange: #f27d0c;
+    --meac-dark: #1c1917;
+
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --border: #e5e7eb;
+    --text: #27272a;
+    --text-muted: #64748b;
+    --radius: 12px;
+    --shadow: 0 6px 24px rgba(28, 25, 23, 0.06);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Faixa fina no topo com as 5 cores do símbolo */
+.meac-stripe {
+    height: 5px;
+    width: 100%;
+    background: linear-gradient(
+        90deg,
+        var(--meac-blue) 0% 20%,
+        var(--meac-yellow) 20% 40%,
+        var(--meac-red) 40% 60%,
+        var(--meac-purple) 60% 80%,
+        var(--meac-green) 80% 100%
+    );
+}
+
+/* Barra superior */
+.navbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.brand img {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+}
+
+.brand-title {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--meac-dark);
+    line-height: 1.1;
+}
+
+.brand-sub {
+    font-size: 0.78rem;
+    color: var(--meac-blue);
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+
+/* Container principal */
+.container {
+    width: 100%;
+    max-width: 980px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+    flex: 1;
+}
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.75rem;
+    box-shadow: var(--shadow);
+    margin-bottom: 1.5rem;
+}
+
+/* Login */
+.login-card {
+    max-width: 420px;
+    margin: 3.5rem auto;
+    text-align: center;
+}
+
+.login-logo {
+    max-width: 310px;
+    width: 100%;
+    height: auto;
+    margin-bottom: 0.75rem;
+}
+
+.login-subtitle {
+    margin: 0 0 1.5rem;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+/* Inputs e botões */
+input {
+    width: 100%;
+    padding: 0.7rem 0.9rem;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input:focus {
+    border-color: var(--meac-blue);
+    box-shadow: 0 0 0 3px rgba(0, 119, 182, 0.14);
+}
+
+.btn {
+    padding: 0.65rem 1.2rem;
+    border: none;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.08s;
+}
+
+.btn:active {
+    transform: scale(0.98);
+}
+
+.btn-primary {
+    background: var(--meac-blue);
+    color: #fff;
+}
+
+.btn-primary:hover {
+    background: var(--meac-blue-dark);
+}
+
+.btn-outline {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1.5px solid var(--border);
+}
+
+.btn-outline:hover {
+    border-color: var(--meac-red);
+    color: var(--meac-red);
+}
+
+/* Cabeçalho da seção e tabela */
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.card-header h2 {
+    margin: 0;
+    font-size: 1.3rem;
+    color: var(--meac-dark);
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 0.5rem;
+}
+
+th, td {
+    text-align: left;
+    padding: 0.75rem 0.65rem;
+    border-bottom: 1px solid var(--border);
+}
+
+th {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+}
+
+tbody tr:hover {
+    background: #f8fafc;
+}
+
+/* Badges coloridas para setores */
+.badge {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin-right: 0.25rem;
+}
+
+.badge-blue   { background: rgba(0, 119, 182, 0.12); color: #005b8c; }
+.badge-green  { background: rgba(118, 184, 42, 0.18); color: #4b7a14; }
+.badge-yellow { background: rgba(255, 194, 0, 0.25); color: #7a5c00; }
+.badge-purple { background: rgba(107, 91, 166, 0.15); color: #4f4182; }
+.badge-red    { background: rgba(214, 26, 26, 0.12); color: #a11212; }
+
+/* Mensagens e rodapé */
+.erro {
+    color: var(--meac-red);
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin: 0.6rem 0 0;
+}
+
+.oculto {
+    display: none !important;
+}
+
+.footer {
+    text-align: center;
+    padding: 1.25rem;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.footer-tagline {
+    font-family: 'Caveat', cursive;
+    font-size: 1.35rem;
+    color: var(--meac-orange);
+    margin-left: 0.35rem;
+}
