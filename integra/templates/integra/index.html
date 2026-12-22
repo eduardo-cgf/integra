@@ -9,170 +9,223 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'integra/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'integra/css/style.css' %}?v=3">
 </head>
 <body>
     <div class="meac-stripe"></div>
 
-    <!-- Barra superior (aparece só depois do login) -->
-    <header id="navbar" class="navbar oculto">
-        <div class="brand">
-            <img src="{% static 'integra/img/SimboloMeac.png' %}" alt="Símbolo MEAC">
-            <div>
-                <div class="brand-title">Integra</div>
-                <div class="brand-sub">Aprendizes do Caminho</div>
-            </div>
-        </div>
-        <button id="btn-sair" class="btn btn-outline">Sair</button>
-    </header>
-
-    <main class="container">
-        <!-- Tela de Login -->
-        <section id="login-box" class="card login-card">
-            <img src="{% static 'integra/img/LogoMEAC.png' %}" alt="Mocidade Espírita Aprendizes do Caminho" class="login-logo">
-            <p class="login-subtitle">Sistema <strong>Integra</strong> — Gestão da mocidade</p>
+    <!-- TELA DE LOGIN -->
+    <main id="login-screen" class="login-screen">
+        <section class="login-card">
+            <img src="{% static 'integra/img/LogoMEAC.png' %}"
+                data-fallback="{% static 'integra/img/SimboloMeac.png' %}"
+                alt="Mocidade Espírita Aprendizes do Caminho"
+                class="login-logo"
+                onerror="this.onerror=null; this.src=this.dataset.fallback; this.style.maxWidth='110px';">
+            <p class="login-subtitle">Sistema <strong>Integra</strong> — Gestão da Mocidade</p>
 
             <form id="login-form" class="login-form">
-                <input type="text" id="username" placeholder="Usuário" required>
-                <input type="password" id="password" placeholder="Senha" required>
-                <button type="submit" class="btn btn-primary">Entrar</button>
+                <div>
+                    <label class="field-label" for="login-username">Usuário</label>
+                    <input type="text" id="login-username" placeholder="Digite seu usuário" required>
+                </div>
+                <div>
+                    <label class="field-label" for="login-password">Senha</label>
+                    <input type="password" id="login-password" placeholder="Digite sua senha" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="margin-top:0.4rem;">Entrar</button>
             </form>
-            <p id="login-erro" class="erro"></p>
-        </section>
-
-        <!-- Área logada -->
-        <section id="app-box" class="card oculto">
-            <div class="card-header">
-                <h2>Integrantes</h2>
-                <button id="btn-carregar" class="btn btn-primary">Atualizar lista</button>
-            </div>
-            <p id="app-erro" class="erro"></p>
-
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Nome</th>
-                            <th>E-mail</th>
-                            <th>Aniversário</th>
-                            <th>Setores</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tabela-integrantes"></tbody>
-                </table>
-            </div>
+            <p id="login-error" class="erro"></p>
         </section>
     </main>
 
-    <footer class="footer">
-        Mocidade Espírita Aprendizes do Caminho ·
-        <span class="footer-tagline">De coração pra você!</span>
-    </footer>
+    <!-- PAINEL PRINCIPAL -->
+    <div id="app-shell" class="app-shell oculto">
+        <div id="sidebar-overlay" class="sidebar-overlay oculto"></div>
 
-    <script>
-        const navbar = document.getElementById('navbar');
-        const loginBox = document.getElementById('login-box');
-        const appBox = document.getElementById('app-box');
-        const loginErro = document.getElementById('login-erro');
-        const appErro = document.getElementById('app-erro');
-        const tabela = document.getElementById('tabela-integrantes');
-        const coresBadges = ['badge-blue', 'badge-green', 'badge-yellow', 'badge-purple', 'badge-red'];
+        <aside id="sidebar" class="sidebar">
+            <div class="sidebar-brand">
+                <img src="{% static 'integra/img/SimboloMeac.png' %}" alt="Símbolo MEAC">
+                <div>
+                    <div class="brand-title">Integra</div>
+                    <div class="brand-sub">Aprendizes do Caminho</div>
+                </div>
+            </div>
 
-        function getToken() {
-            return localStorage.getItem('access_token');
-        }
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-view="dashboard">
+                    <span class="nav-dot" style="background:var(--meac-blue)"></span> Início
+                </button>
+                <button class="nav-item" data-view="integrantes">
+                    <span class="nav-dot" style="background:var(--meac-green)"></span> Integrantes
+                </button>
+                <button class="nav-item" data-view="setores">
+                    <span class="nav-dot" style="background:var(--meac-yellow)"></span> Setores
+                </button>
+                <button class="nav-item" data-view="atividades">
+                    <span class="nav-dot" style="background:var(--meac-purple)"></span> Atividades
+                </button>
+                <button class="nav-item" data-view="eventos">
+                    <span class="nav-dot" style="background:var(--meac-red)"></span> Eventos &amp; Chamada
+                </button>
+            </nav>
 
-        function atualizarTela() {
-            if (getToken()) {
-                loginBox.classList.add('oculto');
-                navbar.classList.remove('oculto');
-                appBox.classList.remove('oculto');
-                carregarIntegrantes();
-            } else {
-                loginBox.classList.remove('oculto');
-                navbar.classList.add('oculto');
-                appBox.classList.add('oculto');
-            }
-        }
+            <div class="sidebar-footer">
+                <span class="tagline">De coração pra você!</span>
+                <button id="btn-logout" class="btn btn-danger-outline" style="width:100%;">Sair</button>
+            </div>
+        </aside>
 
-        document.getElementById('login-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            loginErro.textContent = '';
+        <div class="main-area">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button id="btn-menu-mobile" class="btn-menu-mobile" aria-label="Abrir menu">☰</button>
+                    <h1 id="topbar-title">Painel da Mocidade</h1>
+                </div>
+                <button id="btn-refresh-all" class="btn btn-outline btn-sm">Atualizar dados</button>
+            </header>
 
-            const resp = await fetch('/api/token/', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    username: document.getElementById('username').value,
-                    password: document.getElementById('password').value,
-                }),
-            });
+            <main class="content">
+                <!-- 1. DASHBOARD -->
+                <section id="view-dashboard" class="view-section">
+                    <div class="hero-banner">
+                        <div>
+                            <h2>Mocidade Espírita Aprendizes do Caminho</h2>
+                            <p>Promover a formação moral, cultural e religiosa da juventude, por meio do estudo sistematizado da doutrina Espírita, da prática da caridade, da convivência fraterna e do cultivo da arte, do lazer e do esporte em seus variados aspectos.</p>
+                        </div>
+                        <img src="{% static 'integra/img/SimboloMeac.png' %}" alt="Símbolo MEAC" class="hero-symbol">
+                    </div>
 
-            if (!resp.ok) {
-                loginErro.textContent = 'Usuário ou senha inválidos.';
-                return;
-            }
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">Integrantes</div>
+                            <div class="stat-value" id="stat-integrantes">0</div>
+                        </div>
+                        <div class="stat-card green">
+                            <div class="stat-label">Setores</div>
+                            <div class="stat-value" id="stat-setores">0</div>
+                        </div>
+                        <div class="stat-card purple">
+                            <div class="stat-label">Atividades</div>
+                            <div class="stat-value" id="stat-atividades">0</div>
+                        </div>
+                        <div class="stat-card orange">
+                            <div class="stat-label">Eventos</div>
+                            <div class="stat-value" id="stat-eventos">0</div>
+                        </div>
+                    </div>
 
-            const data = await resp.json();
-            localStorage.setItem('access_token', data.access);
-            atualizarTela();
-        });
+                    <div class="dash-grid">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Aniversariantes do Mês</h3>
+                            </div>
+                            <div id="lista-aniversariantes"></div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Próximos Eventos</h3>
+                            </div>
+                            <div id="lista-proximos-eventos"></div>
+                        </div>
+                    </div>
+                </section>
 
-        async function carregarIntegrantes() {
-            appErro.textContent = '';
-            tabela.innerHTML = '';
+                <!-- 2. INTEGRANTES -->
+                <section id="view-integrantes" class="view-section oculto">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Integrantes da Mocidade</h2>
+                            <button id="btn-novo-integrante" class="btn btn-primary">+ Novo integrante</button>
+                        </div>
+                        <div class="toolbar">
+                            <input type="text" id="filtro-int-busca" placeholder="Buscar por nome, e-mail ou celular...">
+                            <select id="filtro-int-setor"></select>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Nome</th>
+                                        <th>Celular</th>
+                                        <th>Aniversário</th>
+                                        <th>Anjo</th>
+                                        <th>Setores</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-integrantes"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
 
-            const resp = await fetch('/api/integrantes/', {
-                headers: { 'Authorization': `Bearer ${getToken()}` },
-            });
+                <!-- 3. SETORES -->
+                <section id="view-setores" class="view-section oculto">
+                    <div class="card-header" style="margin-bottom:1.25rem;">
+                        <h2>Setores da MEAC</h2>
+                        <button id="btn-novo-setor" class="btn btn-primary">+ Novo setor</button>
+                    </div>
+                    <div id="grid-setores" class="cards-grid"></div>
+                </section>
 
-            if (resp.status === 401) {
-                localStorage.removeItem('access_token');
-                atualizarTela();
-                return;
-            }
+                <!-- 4. ATIVIDADES -->
+                <section id="view-atividades" class="view-section oculto">
+                    <div class="card-header" style="margin-bottom:1rem;">
+                        <h2>Atividades</h2>
+                        <button id="btn-nova-atividade" class="btn btn-primary">+ Nova atividade</button>
+                    </div>
+                    <div class="toolbar">
+                        <select id="filtro-ativ-setor" style="max-width:340px;"></select>
+                    </div>
+                    <div id="grid-atividades" class="cards-grid"></div>
+                </section>
 
-            if (!resp.ok) {
-                appErro.textContent = `Erro ao carregar dados (${resp.status}).`;
-                return;
-            }
+                <!-- 5. EVENTOS & CHAMADA -->
+                <section id="view-eventos" class="view-section oculto">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Eventos &amp; Chamada</h2>
+                            <button id="btn-novo-evento" class="btn btn-primary">+ Novo evento</button>
+                        </div>
+                        <div class="toolbar">
+                            <select id="filtro-ev-atividade" style="max-width:340px;"></select>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Atividade</th>
+                                        <th>Data</th>
+                                        <th>Horário</th>
+                                        <th>Presenças</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-eventos"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
 
-            const data = await resp.json();
-            data.results.forEach((item) => {
-                const tr = document.createElement('tr');
+    <!-- MODAL GENÉRICO -->
+    <div id="modal-backdrop" class="modal-backdrop oculto">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="modal-title">Modal</h3>
+                <button id="btn-modal-close" class="modal-close" aria-label="Fechar">&times;</button>
+            </div>
+            <div id="modal-body" class="modal-body"></div>
+        </div>
+    </div>
 
-                const valores = [item.id, item.nome, item.email ?? '-', item.data_aniversario ?? '-'];
-                valores.forEach((valor) => {
-                    const td = document.createElement('td');
-                    td.textContent = valor;
-                    tr.appendChild(td);
-                });
+    <!-- NOTIFICAÇÕES -->
+    <div id="toast-container" class="toast-container"></div>
 
-                const tdSetores = document.createElement('td');
-                if (item.setores.length === 0) {
-                    tdSetores.textContent = '-';
-                } else {
-                    item.setores.forEach((setorId) => {
-                        const badge = document.createElement('span');
-                        badge.className = `badge ${coresBadges[setorId % coresBadges.length]}`;
-                        badge.textContent = `Setor ${setorId}`;
-                        tdSetores.appendChild(badge);
-                    });
-                }
-                tr.appendChild(tdSetores);
-
-                tabela.appendChild(tr);
-            });
-        }
-
-        document.getElementById('btn-carregar').addEventListener('click', carregarIntegrantes);
-        document.getElementById('btn-sair').addEventListener('click', () => {
-            localStorage.removeItem('access_token');
-            atualizarTela();
-        });
-
-        atualizarTela();
-    </script>
+    <script src="{% static 'integra/js/api.js' %}?v=3"></script>
+    <script src="{% static 'integra/js/app.js' %}?v=3"></script>
 </body>
 </html>
