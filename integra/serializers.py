@@ -3,11 +3,9 @@ from .models import Setor, Atividade, Integrante, Evento
 
 
 class SetorSerializer(serializers.ModelSerializer):
-    nome_display = serializers.CharField(source='get_nome_display', read_only=True)
-
     class Meta:
         model = Setor
-        fields = ['id', 'nome', 'nome_display', 'descricao']
+        fields = ['id', 'nome', 'descricao']
 
 
 class AtividadeSerializer(serializers.ModelSerializer):

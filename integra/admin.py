@@ -7,15 +7,7 @@ from .models import Setor, Atividade, Integrante, Evento
 @admin.register(Setor)
 class SetorAdmin(admin.ModelAdmin):
     list_display = ('id', 'nome', 'descricao')
-
-    def has_add_permission(self, request):
-        return False
-
-    def has_change_permission(self, request, obj=None):
-        return False
-
-    def has_delete_permission(self, request, obj=None):
-        return False
+    search_fields = ('nome',)
 
 
 @admin.register(Atividade)
