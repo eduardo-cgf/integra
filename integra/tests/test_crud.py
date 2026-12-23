@@ -1,4 +1,5 @@
 from datetime import date
+from django.contrib.auth.models import User
 from rest_framework import status
 
 from integra.models import Integrante
@@ -7,9 +8,12 @@ from .base import BaseIntegraAPITestCase
 
 class CrudEFiltrosAPITest(BaseIntegraAPITestCase):
     def test_crud_setor(self):
+        admin_user = User.objects.create_superuser('admin_test', 'admin@meac.org', 'senha123')
+        self.client.force_authenticate(user=admin_user)
+
         resp_post = self.client.post(
             '/api/setores/',
-            {'nome': 'Comunicação', 'descricao': 'Redes sociais e divulgação'},
+            {'nome': 'Comunicação', 'descricao': 'Redes sociais e divulgação', 'is_diretoria': False},
             format='json',
         )
         self.assertEqual(resp_post.status_code, status.HTTP_201_CREATED)
@@ -43,3 +47,17 @@ class CrudEFiltrosAPITest(BaseIntegraAPITestCase):
         self.assertEqual(resp_filter.status_code, status.HTTP_200_OK)
         self.assertEqual(resp_filter.data['count'], 1)
         self.assertEqual(resp_filter.data['results'][0]['nome'], 'Carlos Souza')
+
+    def test_permite_multiplos_integrantes_sem_email(self):
+        r1 = self.client.post(
+            '/api/integrantes/',
+            {'nome': 'Sem Email 1', 'data_aniversario': '2002-01-10', 'email': ''},
+            format='json',
+        )
+        r2 = self.client.post(
+            '/api/integrantes/',
+            {'nome': 'Sem Email 2', 'data_aniversario': '2003-02-15', 'email': ''},
+            format='json',
+        )
+        self.assertEqual(r1.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(r2.status_code, status.HTTP_201_CREATED)

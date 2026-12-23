@@ -1,8 +1,13 @@
 from django import forms
 from django.contrib import admin
 from django.core.exceptions import ValidationError
-from .models import Setor, Atividade, Integrante, Evento, AbaPersonalizada
+from .models import Setor, Atividade, Integrante, Evento, AbaPersonalizada, MembroSetor
 
+
+class MembroSetorInline(admin.TabularInline):
+    model = MembroSetor
+    extra = 1
+    fields = ('setor', 'cargo')
 
 @admin.register(AbaPersonalizada)
 class AbaPersonalizadaAdmin(admin.ModelAdmin):
@@ -13,7 +18,8 @@ class AbaPersonalizadaAdmin(admin.ModelAdmin):
 
 @admin.register(Setor)
 class SetorAdmin(admin.ModelAdmin):
-    list_display = ('id', 'nome', 'descricao')
+    list_display = ('id', 'nome', 'is_diretoria', 'descricao')
+    list_filter = ('is_diretoria',)
     search_fields = ('nome',)
 
 
@@ -60,7 +66,8 @@ class IntegranteAdmin(admin.ModelAdmin):
     list_display = ('nome', 'email', 'celular', 'anjo')
     search_fields = ('nome', 'email', 'celular')
     list_filter = ('setores', 'atividades')
-    filter_horizontal = ('setores', 'atividades')
+    filter_horizontal = ('atividades',)
+    inlines = [MembroSetorInline]
 
 
 @admin.register(Evento)
@@ -68,3 +75,10 @@ class EventoAdmin(admin.ModelAdmin):
     list_display = ('atividade', 'data', 'horario')
     list_filter = ('atividade', 'data')
     filter_horizontal = ('presentes',)
+
+
+@admin.register(MembroSetor)
+class MembroSetorAdmin(admin.ModelAdmin):
+    list_display = ('id', 'integrante', 'setor', 'cargo')
+    list_filter = ('cargo', 'setor')
+    search_fields = ('integrante__nome', 'setor__nome')

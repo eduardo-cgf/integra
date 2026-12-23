@@ -4,6 +4,12 @@ from django.db.models.signals import m2m_changed
 from django.dispatch import receiver
 from django.utils.text import slugify
 from django.contrib.auth.models import User
+from django.db.models.signals import post_delete
+
+
+class CargoSetor(models.TextChoices):
+    TRABALHADOR = 'TRABALHADOR', 'Trabalhador'
+    COORDENADOR = 'COORDENADOR', 'Coordenador'
 
 
 class AbaPersonalizada(models.Model):
@@ -75,6 +81,7 @@ class AbaPersonalizada(models.Model):
 class Setor(models.Model):
     nome = models.CharField(max_length=100, unique=True)
     descricao = models.TextField(blank=True)
+    is_diretoria = models.BooleanField(default=False)
 
     def __str__(self):
         return self.nome
@@ -103,6 +110,13 @@ class Integrante(models.Model):
     data_aniversario = models.DateField()
     celular = models.CharField(max_length=20, blank=True, null=True)
     email = models.EmailField(max_length=150, blank=True, null=True)
+    usuario = models.OneToOneField(
+        User,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='integrante',
+    )
     anjo = models.ForeignKey(
         'self',
         on_delete=models.SET_NULL,
@@ -115,6 +129,7 @@ class Integrante(models.Model):
         Setor,
         related_name='integrantes',
         blank=True,
+        through='MembroSetor',
     )
     atividades = models.ManyToManyField(
         Atividade,
@@ -129,6 +144,32 @@ class Integrante(models.Model):
 
     def __str__(self):
         return self.nome
+
+
+class MembroSetor(models.Model):
+    integrante = models.ForeignKey(
+        'Integrante',
+        on_delete=models.CASCADE,
+        related_name='vinculos_setor',
+    )
+    setor = models.ForeignKey(
+        'Setor',
+        on_delete=models.CASCADE,
+        related_name='membros_vinculo',
+    )
+    cargo = models.CharField(
+        max_length=20,
+        choices=CargoSetor.choices,
+        default=CargoSetor.TRABALHADOR,
+    )
+
+    class Meta:
+        unique_together = ('integrante', 'setor')
+        verbose_name = 'Vínculo de Setor'
+        verbose_name_plural = 'Vínculos de Setor'
+
+    def __str__(self):
+        return f'{self.integrante.nome} — {self.setor.nome} ({self.get_cargo_display()})'
 
 
 class Evento(models.Model):
@@ -154,6 +195,7 @@ class Evento(models.Model):
     def __str__(self):
         hora = f' às {self.horario.strftime("%H:%M")}' if self.horario else ''
         return f'{self.atividade.nome} - {self.data.strftime("%d/%m/%Y")}{hora}'
+
 
 @receiver(m2m_changed, sender=Integrante.atividades.through)
 def validar_setor_na_inscricao(sender, instance, action, pk_set, **kwargs):
@@ -184,16 +226,17 @@ def validar_setor_na_presenca(sender, instance, action, pk_set, **kwargs):
                     f'O integrante "{integrante.nome}" não pertence a nenhum setor da atividade "{instance.atividade.nome}".'
                 )
 
-@receiver(m2m_changed, sender=Integrante.setores.through)
-def remover_atividades_ao_sair_do_setor(sender, instance, action, pk_set, **kwargs):
-    if action in ('post_remove', 'post_clear'):
-        setores_atuais = set(instance.setores.values_list('id', flat=True))
-        atividades_para_remover = []
-
-        for atividade in instance.atividades.prefetch_related('setores'):
-            setores_atividade = set(atividade.setores.values_list('id', flat=True))
-            if not setores_atuais.intersection(setores_atividade):
-                atividades_para_remover.append(atividade)
-
-        if atividades_para_remover:
-            instance.atividades.remove(*atividades_para_remover)
+@receiver(post_delete, sender=MembroSetor)
+def limpar_atividades_ao_remover_vinculo(sender, instance, **kwargs):
+    if not Integrante.objects.filter(pk=instance.integrante_id).exists():
+        return
+    integrante = instance.integrante
+    setores_atuais = list(integrante.setores.values_list('id', flat=True))
+    incompativeis = (
+        integrante.atividades
+        .filter(setores__isnull=False)
+        .exclude(setores__id__in=setores_atuais)
+        .distinct()
+    )
+    if incompativeis.exists():
+        integrante.atividades.remove(*incompativeis)

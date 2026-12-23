@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'integra/css/style.css' %}?v=5">
+    <link rel="stylesheet" href="{% static 'integra/css/style.css' %}?v=8">
 </head>
 <body>
     <div class="meac-stripe"></div>
@@ -18,10 +18,10 @@
     <main id="login-screen" class="login-screen">
         <section class="login-card">
             <img src="{% static 'integra/img/LogoMEAC.png' %}"
-                data-fallback="{% static 'integra/img/SimboloMeac.png' %}"
-                alt="Mocidade Espírita Aprendizes do Caminho"
-                class="login-logo"
-                onerror="this.onerror=null; this.src=this.dataset.fallback; this.style.maxWidth='110px';">
+                 data-fallback="{% static 'integra/img/SimboloMeac.png' %}"
+                 alt="Mocidade Espírita Aprendizes do Caminho"
+                 class="login-logo"
+                 onerror="this.onerror=null; this.src=this.dataset.fallback; this.style.maxWidth='110px';">
             <p class="login-subtitle">Sistema <strong>Integra</strong> — Gestão da Mocidade</p>
 
             <form id="login-form" class="login-form">
@@ -68,16 +68,24 @@
                 <button class="nav-item" data-view="eventos">
                     <span class="nav-dot" style="background:var(--meac-red)"></span> Eventos &amp; Chamada
                 </button>
+                <button id="nav-usuarios" class="nav-item oculto" data-view="usuarios">
+                    <span class="nav-dot" style="background:var(--meac-orange)"></span> Usuários
+                </button>
+
                 <div id="dynamic-nav-divider" class="nav-divider oculto"></div>
+                <div id="dynamic-nav-search-wrap" class="sidebar-search oculto">
+                    <input type="text" id="busca-abas-sidebar" placeholder="Buscar aba...">
+                </div>
                 <div id="dynamic-nav-items" class="dynamic-nav-items"></div>
             </nav>
 
             <div class="sidebar-footer">
-                <button id="btn-nova-aba" class="btn-nova-aba oculto" title="Criar nova aba (Diretoria)">
+                <button id="btn-nova-aba" class="btn-nova-aba oculto" title="Criar nova aba (Diretoria e Coordenadores)">
                     <span class="btn-nova-aba-icon">+</span>
                     <span>Nova aba</span>
                 </button>
                 <span class="tagline">De coração pra você!</span>
+                <div id="sidebar-user-info" class="sidebar-user-info"></div>
                 <button id="btn-logout" class="btn btn-danger-outline" style="width:100%;">Sair</button>
             </div>
         </aside>
@@ -156,7 +164,7 @@
                                         <th>Celular</th>
                                         <th>Aniversário</th>
                                         <th>Anjo</th>
-                                        <th>Setores</th>
+                                        <th>Setores &amp; Cargos</th>
                                         <th>Ações</th>
                                     </tr>
                                 </thead>
@@ -170,7 +178,7 @@
                 <section id="view-setores" class="view-section oculto">
                     <div class="card-header" style="margin-bottom:1.25rem;">
                         <h2>Setores da MEAC</h2>
-                        <button id="btn-novo-setor" class="btn btn-primary">+ Novo setor</button>
+                        <button id="btn-novo-setor" class="btn btn-primary oculto">+ Novo setor</button>
                     </div>
                     <div id="grid-setores" class="cards-grid"></div>
                 </section>
@@ -179,7 +187,7 @@
                 <section id="view-atividades" class="view-section oculto">
                     <div class="card-header" style="margin-bottom:1rem;">
                         <h2>Atividades</h2>
-                        <button id="btn-nova-atividade" class="btn btn-primary">+ Nova atividade</button>
+                        <button id="btn-nova-atividade" class="btn btn-primary oculto">+ Nova atividade</button>
                     </div>
                     <div class="toolbar">
                         <select id="filtro-ativ-setor" style="max-width:340px;"></select>
@@ -213,7 +221,38 @@
                         </div>
                     </div>
                 </section>
-                <!-- ABA PERSONALIZADA (DINÂMICA) -->
+
+                <!-- 6. USUÁRIOS (SOMENTE DIRETORIA) -->
+                <section id="view-usuarios" class="view-section oculto">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Usuários &amp; Acessos</h2>
+                            <button id="btn-novo-usuario" class="btn btn-primary">+ Novo usuário</button>
+                        </div>
+                        <div class="info-box">
+                            Apenas quem precisa operar o sistema precisa de um usuário. Para conceder permissão de <strong>Diretoria</strong> ou <strong>Coordenador</strong>, vincule o usuário a um Integrante e defina o setor/cargo na aba <strong>Integrantes</strong>.
+                        </div>
+                        <div class="toolbar">
+                            <input type="text" id="filtro-usr-busca" placeholder="Buscar por usuário, e-mail ou integrante...">
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Usuário</th>
+                                        <th>Integrante vinculado</th>
+                                        <th>Acesso / Cargos</th>
+                                        <th>Status</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-usuarios"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 7. ABA PERSONALIZADA (DINÂMICA) -->
                 <section id="view-custom" class="view-section oculto"></section>
             </main>
         </div>
@@ -233,7 +272,15 @@
     <!-- NOTIFICAÇÕES -->
     <div id="toast-container" class="toast-container"></div>
 
-    <script src="{% static 'integra/js/api.js' %}?v=5"></script>
-    <script src="{% static 'integra/js/app.js' %}?v=5"></script>
+    <script src="{% static 'integra/js/api.js' %}?v=8"></script>
+    <script src="{% static 'integra/js/utils.js' %}?v=8"></script>
+    <script src="{% static 'integra/js/views/dashboard.js' %}?v=8"></script>
+    <script src="{% static 'integra/js/views/integrantes.js' %}?v=8"></script>
+    <script src="{% static 'integra/js/views/setores.js' %}?v=8"></script>
+    <script src="{% static 'integra/js/views/atividades.js' %}?v=8"></script>
+    <script src="{% static 'integra/js/views/eventos.js' %}?v=8"></script>
+    <script src="{% static 'integra/js/views/abas.js' %}?v=8"></script>
+    <script src="{% static 'integra/js/views/usuarios.js' %}?v=8"></script>
+    <script src="{% static 'integra/js/app.js' %}?v=8"></script>
 </body>
 </html>

@@ -1,8 +1,9 @@
 from datetime import date
+from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from rest_framework import status
 
-from integra.models import Atividade, Integrante, Evento
+from integra.models import Atividade, CargoSetor, Evento, Integrante, MembroSetor
 from .base import BaseIntegraAPITestCase
 
 
@@ -32,15 +33,37 @@ class RegrasNegocioTest(BaseIntegraAPITestCase):
             self.integrante.atividades.add(self.ativ_esporte)
 
     def test_remove_atividades_automaticamente_ao_sair_do_setor(self):
+        diretoria_user = User.objects.create_superuser(
+            username='dir_test',
+            email='dir@test.com',
+            password='password123',
+        )
+        self.client.force_authenticate(user=diretoria_user)
         self.integrante.setores.add(self.setor_esporte)
         self.integrante.atividades.add(self.ativ_artes, self.ativ_esporte, self.ativ_mista)
 
+        # Mantém Esporte e remove Artes
         resp = self.client.patch(
             f'/api/integrantes/{self.integrante.id}/',
-            {'setores': [self.setor_esporte.id]},
+            {'vinculos': [{'setor': self.setor_esporte.id, 'cargo': CargoSetor.TRABALHADOR}]},
             format='json',
         )
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
+
+        atividades_restantes = set(self.integrante.atividades.all())
+        self.assertNotIn(self.ativ_artes, atividades_restantes)
+        self.assertIn(self.ativ_esporte, atividades_restantes)
+        self.assertIn(self.ativ_mista, atividades_restantes)
+
+    def test_remove_atividades_ao_deletar_membro_setor_via_orm(self):
+        MembroSetor.objects.create(
+            integrante=self.integrante,
+            setor=self.setor_esporte,
+            cargo=CargoSetor.TRABALHADOR,
+        )
+        self.integrante.atividades.add(self.ativ_artes, self.ativ_esporte, self.ativ_mista)
+
+        MembroSetor.objects.filter(integrante=self.integrante, setor=self.setor_artes).delete()
 
         atividades_restantes = set(self.integrante.atividades.all())
         self.assertNotIn(self.ativ_artes, atividades_restantes)
