@@ -1,7 +1,14 @@
 from django import forms
 from django.contrib import admin
 from django.core.exceptions import ValidationError
-from .models import Setor, Atividade, Integrante, Evento
+from .models import Setor, Atividade, Integrante, Evento, AbaPersonalizada
+
+
+@admin.register(AbaPersonalizada)
+class AbaPersonalizadaAdmin(admin.ModelAdmin):
+    list_display = ('id', 'nome', 'tipo', 'ordem', 'ativa', 'acesso_publico', 'somente_cargos_permitidos')
+    list_filter = ('tipo', 'ativa', 'acesso_publico', 'somente_cargos_permitidos')
+    search_fields = ('nome', 'slug')
 
 
 @admin.register(Setor)

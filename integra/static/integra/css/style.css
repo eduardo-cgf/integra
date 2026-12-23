@@ -705,3 +705,108 @@ tbody tr:hover { background: #f8fafc; }
     .hero-banner { flex-direction: column-reverse; text-align: center; }
     .form-row { grid-template-columns: 1fr; }
 }
+
+/* ---------- ABAS DINÂMICAS & BOTÃO (+) ---------- */
+.sidebar-nav {
+    overflow-y: auto;
+    min-height: 0;
+}
+
+.nav-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 0.5rem 0.6rem;
+}
+
+.dynamic-nav-items {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.btn-nova-aba {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.62rem 0.9rem;
+    margin-bottom: 0.9rem;
+    border: 1.5px dashed #cbd5e1;
+    border-radius: 10px;
+    background: var(--surface-soft);
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: border-color 0.16s, background 0.16s, color 0.16s, transform 0.08s;
+}
+
+.btn-nova-aba:hover {
+    border-style: solid;
+    border-color: var(--meac-blue);
+    background: rgba(0, 119, 182, 0.08);
+    color: var(--meac-blue);
+}
+
+.btn-nova-aba:active {
+    transform: scale(0.98);
+}
+
+.btn-nova-aba-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: rgba(0, 119, 182, 0.14);
+    color: var(--meac-blue);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    line-height: 1;
+    font-weight: 800;
+}
+
+.config-section {
+    padding: 0.95rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-soft);
+    margin-bottom: 1rem;
+}
+
+.config-section-title {
+    font-size: 0.82rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--meac-blue);
+    margin: 0 0 0.7rem;
+}
+
+.color-swatch-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    align-items: center;
+    padding-top: 0.15rem;
+}
+
+.color-swatch {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.12s;
+}
+
+.color-swatch:hover {
+    transform: scale(1.1);
+}
+
+.color-swatch.selected {
+    border-color: #fff;
+    box-shadow: 0 0 0 2.5px var(--meac-dark);
+}

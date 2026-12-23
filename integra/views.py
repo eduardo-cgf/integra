@@ -1,12 +1,21 @@
 from rest_framework import viewsets
-from .models import Setor, Atividade, Integrante, Evento
+from .models import Setor, Atividade, Integrante, Evento, AbaPersonalizada
 from .serializers import (
     SetorSerializer,
     AtividadeSerializer,
     IntegranteSerializer,
     EventoSerializer,
+    AbaPersonalizadaSerializer,
 )
 
+class AbaPersonalizadaViewSet(viewsets.ModelViewSet):
+    queryset = AbaPersonalizada.objects.prefetch_related('setores_permitidos').all()
+    serializer_class = AbaPersonalizadaSerializer
+    search_fields = ['nome', 'descricao']
+    ordering_fields = ['ordem', 'id', 'nome']
+
+    def perform_create(self, serializer):
+        serializer.save(criada_por=self.request.user)
 
 class SetorViewSet(viewsets.ModelViewSet):
     queryset = Setor.objects.all()

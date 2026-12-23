@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'integra/css/style.css' %}?v=3">
+    <link rel="stylesheet" href="{% static 'integra/css/style.css' %}?v=5">
 </head>
 <body>
     <div class="meac-stripe"></div>
@@ -68,9 +68,15 @@
                 <button class="nav-item" data-view="eventos">
                     <span class="nav-dot" style="background:var(--meac-red)"></span> Eventos &amp; Chamada
                 </button>
+                <div id="dynamic-nav-divider" class="nav-divider oculto"></div>
+                <div id="dynamic-nav-items" class="dynamic-nav-items"></div>
             </nav>
 
             <div class="sidebar-footer">
+                <button id="btn-nova-aba" class="btn-nova-aba oculto" title="Criar nova aba (Diretoria)">
+                    <span class="btn-nova-aba-icon">+</span>
+                    <span>Nova aba</span>
+                </button>
                 <span class="tagline">De coração pra você!</span>
                 <button id="btn-logout" class="btn btn-danger-outline" style="width:100%;">Sair</button>
             </div>
@@ -207,6 +213,8 @@
                         </div>
                     </div>
                 </section>
+                <!-- ABA PERSONALIZADA (DINÂMICA) -->
+                <section id="view-custom" class="view-section oculto"></section>
             </main>
         </div>
     </div>
@@ -225,7 +233,7 @@
     <!-- NOTIFICAÇÕES -->
     <div id="toast-container" class="toast-container"></div>
 
-    <script src="{% static 'integra/js/api.js' %}?v=3"></script>
-    <script src="{% static 'integra/js/app.js' %}?v=3"></script>
+    <script src="{% static 'integra/js/api.js' %}?v=5"></script>
+    <script src="{% static 'integra/js/app.js' %}?v=5"></script>
 </body>
 </html>

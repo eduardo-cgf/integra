@@ -2,6 +2,74 @@ from django.db import models
 from django.core.exceptions import ValidationError
 from django.db.models.signals import m2m_changed
 from django.dispatch import receiver
+from django.utils.text import slugify
+from django.contrib.auth.models import User
+
+
+class AbaPersonalizada(models.Model):
+    CORES_MEAC = [
+        ('#0077b6', 'Azul MEAC'),
+        ('#76b82a', 'Verde MEAC'),
+        ('#ffc200', 'Amarelo MEAC'),
+        ('#6b5ba6', 'Roxo MEAC'),
+        ('#d61a1a', 'Vermelho MEAC'),
+        ('#f27d0c', 'Laranja MEAC'),
+    ]
+
+    TIPOS_ABA = [
+        ('CONTEUDO', 'Painel / Conteúdo livre'),
+        ('LISTA', 'Lista / Checklist de demandas'),
+        ('LINK', 'Link externo (Drive, Forms, Planilha...)'),
+    ]
+
+    nome = models.CharField(max_length=60)
+    slug = models.SlugField(max_length=80, unique=True, blank=True)
+    descricao = models.TextField(blank=True)
+    cor = models.CharField(max_length=7, choices=CORES_MEAC, default='#0077b6')
+    tipo = models.CharField(max_length=20, choices=TIPOS_ABA, default='CONTEUDO')
+    ordem = models.PositiveIntegerField(default=0)
+    ativa = models.BooleanField(default=True)
+
+    # Controle de acesso ("Quem pode acessar essa aba?")
+    acesso_publico = models.BooleanField(default=False)
+    somente_cargos_permitidos = models.BooleanField(default=False)
+    cargos_permitidos = models.JSONField(default=list, blank=True)  # ex.: ['COORDENADOR', 'TRABALHADOR']
+    setores_permitidos = models.ManyToManyField(
+        'Setor',
+        blank=True,
+        related_name='abas_permitidas',
+    )
+
+    # Espaço extensível para as configurações futuras que o chefe pedir
+    configuracoes = models.JSONField(default=dict, blank=True)
+
+    criada_por = models.ForeignKey(
+        User,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='abas_criadas',
+    )
+    criada_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['ordem', 'id']
+        verbose_name = 'Aba Personalizada'
+        verbose_name_plural = 'Abas Personalizadas'
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            base = (slugify(self.nome) or 'aba')[:70]
+            slug = base
+            contador = 2
+            while AbaPersonalizada.objects.filter(slug=slug).exclude(pk=self.pk).exists():
+                slug = f'{base}-{contador}'
+                contador += 1
+            self.slug = slug
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.nome
 
 
 class Setor(models.Model):

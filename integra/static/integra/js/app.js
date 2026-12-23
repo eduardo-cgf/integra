@@ -7,6 +7,7 @@ const state = {
     atividades: [],
     integrantes: [],
     eventos: [],
+    abas: [],
 };
 
 const TITLES = {
@@ -16,6 +17,31 @@ const TITLES = {
     atividades: 'Atividades',
     eventos: 'Eventos & Chamada',
 };
+
+const CORES_ABA_MEAC = [
+    { hex: '#0077b6', nome: 'Azul' },
+    { hex: '#76b82a', nome: 'Verde' },
+    { hex: '#ffc200', nome: 'Amarelo' },
+    { hex: '#6b5ba6', nome: 'Roxo' },
+    { hex: '#d61a1a', nome: 'Vermelho' },
+    { hex: '#f27d0c', nome: 'Laranja' },
+];
+
+const LABELS_TIPO_ABA = {
+    CONTEUDO: 'Painel / Conteúdo livre',
+    LISTA: 'Lista / Checklist de demandas',
+    LINK: 'Link externo',
+};
+
+const LABELS_CARGO = {
+    COORDENADOR: 'Coordenador',
+    TRABALHADOR: 'Trabalhador',
+};
+
+// TODO: trocar pela permissão real da Diretoria quando criarmos o endpoint /api/me/
+function podeGerenciarAbas() {
+    return true;
+}
 
 // ---------- UTILITÁRIOS ----------
 
@@ -80,17 +106,28 @@ function atualizarSessao() {
 
 function mudarView(viewName) {
     state.view = viewName;
-    document.getElementById('topbar-title').textContent = TITLES[viewName] || 'Integra';
+
+    if (viewName.startsWith('custom-')) {
+        const abaId = Number(viewName.replace('custom-', ''));
+        const aba = state.abas.find((a) => a.id === abaId);
+        document.getElementById('topbar-title').textContent = aba ? aba.nome : 'Aba';
+    } else {
+        document.getElementById('topbar-title').textContent = TITLES[viewName] || 'Integra';
+    }
 
     document.querySelectorAll('.nav-item').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.view === viewName);
     });
     document.querySelectorAll('.view-section').forEach((sec) => {
-        sec.classList.toggle('oculto', sec.id !== `view-${viewName}`);
+        const alvo = viewName.startsWith('custom-') ? 'view-custom' : `view-${viewName}`;
+        sec.classList.toggle('oculto', sec.id !== alvo);
     });
 
     fecharMenuMobile();
     renderViewAtual();
+    if (state.view.startsWith('custom-')) {
+        renderAbaPersonalizada(Number(state.view.replace('custom-', '')));
+    }
 }
 
 function fecharMenuMobile() {
@@ -100,19 +137,22 @@ function fecharMenuMobile() {
 
 async function carregarTudo() {
     try {
-        const [setores, atividades, integrantes, eventos] = await Promise.all([
+        const [setores, atividades, integrantes, eventos, abas] = await Promise.all([
             Api.fetchAll('/api/setores/'),
             Api.fetchAll('/api/atividades/'),
             Api.fetchAll('/api/integrantes/'),
             Api.fetchAll('/api/eventos/'),
+            Api.fetchAll('/api/abas/'),
         ]);
 
         state.setores = setores.sort((a, b) => a.nome.localeCompare(b.nome));
         state.atividades = atividades.sort((a, b) => a.nome.localeCompare(b.nome));
         state.integrantes = integrantes.sort((a, b) => a.nome.localeCompare(b.nome));
         state.eventos = eventos.sort((a, b) => `${b.data} ${b.horario}`.localeCompare(`${a.data} ${a.horario}`));
+        state.abas = abas.sort((a, b) => (a.ordem - b.ordem) || (a.id - b.id));
 
         preencherFiltrosSelect();
+        renderSidebarAbas();
         renderViewAtual();
     } catch (err) {
         showToast(err.message, 'error');
@@ -803,6 +843,341 @@ async function excluirEvento(id) {
     }
 }
 
+// ---------- ABAS PERSONALIZADAS (BASE) ----------
+
+function urlSegura(url) {
+    return /^https?:\/\//i.test((url || '').trim());
+}
+
+function renderSidebarAbas() {
+    const btnNova = document.getElementById('btn-nova-aba');
+    btnNova.classList.toggle('oculto', !podeGerenciarAbas());
+
+    const container = document.getElementById('dynamic-nav-items');
+    const divider = document.getElementById('dynamic-nav-divider');
+    const visiveis = state.abas.filter((a) => a.ativa || podeGerenciarAbas());
+
+    divider.classList.toggle('oculto', visiveis.length === 0);
+
+    container.innerHTML = visiveis.map((aba) => {
+        const viewKey = `custom-${aba.id}`;
+        const ativa = state.view === viewKey ? 'active' : '';
+        const sufixoInativa = aba.ativa ? '' : ' <small style="opacity:.6">(oculta)</small>';
+        return `
+            <button class="nav-item ${ativa}" data-view="${viewKey}">
+                <span class="nav-dot" style="background:${esc(aba.cor || '#0077b6')}"></span>
+                <span>${esc(aba.nome)}${sufixoInativa}</span>
+            </button>`;
+    }).join('');
+
+    container.querySelectorAll('.nav-item').forEach((btn) => {
+        btn.addEventListener('click', () => mudarView(btn.dataset.view));
+    });
+}
+
+function badgesAcessoAba(aba) {
+    const badges = [];
+    if (aba.acesso_publico) {
+        badges.push('<span class="badge badge-green">Todos os usuários logados</span>');
+    } else if (aba.somente_diretoria) {
+        badges.push('<span class="badge badge-red">Somente Diretoria</span>');
+    } else {
+        (aba.cargos_permitidos || []).forEach((cargo) => {
+            badges.push(`<span class="badge badge-purple">${esc(LABELS_CARGO[cargo] || cargo)}</span>`);
+        });
+        (aba.setores_permitidos || []).forEach((sid) => {
+            badges.push(badgeSetor(sid));
+        });
+    }
+    return badges.join('') || '<span class="badge badge-gray">Sem regra definida</span>';
+}
+
+function renderAbaPersonalizada(abaId) {
+    const sec = document.getElementById('view-custom');
+    const aba = state.abas.find((a) => a.id === abaId);
+
+    if (!aba) {
+        mudarView('dashboard');
+        return;
+    }
+
+    const cfg = aba.configuracoes || {};
+    const url = (cfg.url_externa || '').trim();
+    const acoesDiretoria = podeGerenciarAbas()
+        ? `
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <button class="btn btn-sm btn-outline" onclick="abrirModalNovaAba(${aba.id})">Configurar aba</button>
+                <button class="btn btn-sm btn-danger-outline" onclick="excluirAba(${aba.id})">Excluir aba</button>
+            </div>`
+        : '';
+
+    let corpoHtml = '';
+    if (aba.tipo === 'LINK' && urlSegura(url)) {
+        corpoHtml = `
+            <div class="empty-state">
+                <p style="margin-bottom:1rem;">Esta aba redireciona para um recurso externo:</p>
+                <a class="btn btn-primary" href="${esc(url)}" target="_blank" rel="noopener noreferrer">
+                    Abrir link externo
+                </a>
+            </div>`;
+    } else {
+        corpoHtml = `
+            <div class="empty-state">
+                Base da aba criada no tipo <strong>${esc(LABELS_TIPO_ABA[aba.tipo] || aba.tipo)}</strong>.<br>
+                <small style="color:var(--text-muted)">Assim que as regras de conteúdo forem definidas, os módulos entram aqui.</small>
+            </div>`;
+    }
+
+    sec.innerHTML = `
+        <div class="card" style="border-top:4px solid ${esc(aba.cor || '#0077b6')}">
+            <div class="card-header">
+                <div>
+                    <h2 style="display:flex;align-items:center;gap:0.55rem;">
+                        <span class="nav-dot" style="width:12px;height:12px;background:${esc(aba.cor || '#0077b6')}"></span>
+                        ${esc(aba.nome)}
+                        ${aba.ativa ? '' : '<span class="badge badge-gray">Oculta</span>'}
+                    </h2>
+                    ${aba.descricao ? `<p style="margin:0.4rem 0 0;color:var(--text-muted);">${esc(aba.descricao)}</p>` : ''}
+                </div>
+                ${acoesDiretoria}
+            </div>
+
+            <div class="config-section">
+                <div class="config-section-title">Quem pode acessar</div>
+                <div class="entity-meta" style="margin-top:0;">${badgesAcessoAba(aba)}</div>
+                <div style="margin-top:0.65rem;font-size:0.84rem;color:var(--text-muted);">
+                    Tipo: <strong>${esc(LABELS_TIPO_ABA[aba.tipo] || aba.tipo)}</strong> ·
+                    Edição pelos membros autorizados: <strong>${cfg.permite_editar ? 'Permitida' : 'Apenas leitura'}</strong>
+                </div>
+            </div>
+
+            <div style="padding-top:0.5rem;">${corpoHtml}</div>
+        </div>
+    `;
+}
+
+function abrirModalNovaAba(id = null) {
+    const item = id ? state.abas.find((a) => a.id === id) : null;
+    const cfg = item?.configuracoes || {};
+    const corAtual = item?.cor || '#0077b6';
+    const cargosMarcados = new Set(item?.cargos_permitidos || []);
+    const setoresMarcados = new Set(item?.setores_permitidos || []);
+
+    const swatchesHtml = CORES_ABA_MEAC.map((c) => `
+        <button type="button"
+                class="color-swatch ${corAtual === c.hex ? 'selected' : ''}"
+                data-cor="${c.hex}"
+                title="${c.nome}"
+                style="background:${c.hex}"></button>
+    `).join('');
+
+    openModal(item ? `Configurar Aba — ${item.nome}` : 'Nova Aba Personalizada', `
+        <form id="form-aba">
+            <div class="config-section">
+                <div class="config-section-title">1. Identidade da aba</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="field-label" for="aba-nome">Nome da aba *</label>
+                        <input type="text" id="aba-nome" required maxlength="60" placeholder="Ex.: Escala de Som, Anjos..." value="${esc(item?.nome || '')}">
+                    </div>
+                    <div class="form-group">
+                        <label class="field-label" for="aba-tipo">Tipo</label>
+                        <select id="aba-tipo">
+                            <option value="CONTEUDO" ${!item || item.tipo === 'CONTEUDO' ? 'selected' : ''}>Painel / Conteúdo livre</option>
+                            <option value="LISTA" ${item?.tipo === 'LISTA' ? 'selected' : ''}>Lista / Checklist de demandas</option>
+                            <option value="LINK" ${item?.tipo === 'LINK' ? 'selected' : ''}>Link externo</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="field-label" for="aba-descricao">Descrição / finalidade</label>
+                    <textarea id="aba-descricao" style="min-height:70px;" placeholder="Para que serve esta aba?">${esc(item?.descricao || '')}</textarea>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="field-label">Cor na barra lateral</label>
+                    <input type="hidden" id="aba-cor" value="${esc(corAtual)}">
+                    <div class="color-swatch-row" id="aba-cor-swatches">${swatchesHtml}</div>
+                </div>
+            </div>
+
+            <div class="config-section">
+                <div class="config-section-title">2. Quem pode acessar esta aba?</div>
+                <div style="display:flex;flex-wrap:wrap;gap:0.65rem;margin-bottom:0.85rem;">
+                    <label class="check-item">
+                        <input type="checkbox" id="aba-publica" ${item?.acesso_publico ? 'checked' : ''}>
+                        <span>Todos os usuários logados</span>
+                    </label>
+                    <label class="check-item">
+                        <input type="checkbox" id="aba-somente-diretoria" ${item?.somente_diretoria ? 'checked' : ''}>
+                        <span>Somente Diretoria</span>
+                    </label>
+                </div>
+
+                <div id="aba-regras-detalhe">
+                    <div class="form-group">
+                        <label class="field-label">Cargos permitidos</label>
+                        <div class="check-grid" style="max-height:none;">
+                            <label class="check-item">
+                                <input type="checkbox" name="aba-cargo" value="COORDENADOR" ${cargosMarcados.has('COORDENADOR') ? 'checked' : ''}>
+                                <span>Coordenador</span>
+                            </label>
+                            <label class="check-item">
+                                <input type="checkbox" name="aba-cargo" value="TRABALHADOR" ${cargosMarcados.has('TRABALHADOR') ? 'checked' : ''}>
+                                <span>Trabalhador</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label class="field-label">Setores permitidos</label>
+                        <div class="check-grid">
+                            ${state.setores.map((s) => `
+                                <label class="check-item">
+                                    <input type="checkbox" name="aba-setor" value="${s.id}" ${setoresMarcados.has(s.id) ? 'checked' : ''}>
+                                    <span>${esc(s.nome)}</span>
+                                </label>
+                            `).join('') || '<span style="color:var(--text-muted)">Nenhum setor cadastrado.</span>'}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="config-section" style="margin-bottom:0.5rem;">
+                <div class="config-section-title">3. Configurações extras</div>
+                <div id="aba-campo-link" class="form-group oculto">
+                    <label class="field-label" for="aba-url">URL externa</label>
+                    <input type="text" id="aba-url" placeholder="https://..." value="${esc(cfg.url_externa || '')}">
+                </div>
+                <div class="form-row">
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label class="field-label" for="aba-ordem">Ordem no menu</label>
+                        <input type="number" id="aba-ordem" min="0" value="${item ? item.ordem : state.abas.length}">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;display:flex;flex-direction:column;gap:0.4rem;justify-content:flex-end;">
+                        <label class="check-item">
+                            <input type="checkbox" id="aba-permite-editar" ${cfg.permite_editar ? 'checked' : ''}>
+                            <span>Quem acessa pode editar</span>
+                        </label>
+                        <label class="check-item">
+                            <input type="checkbox" id="aba-ativa" ${!item || item.ativa ? 'checked' : ''}>
+                            <span>Aba visível no menu</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <p id="form-aba-erro" class="erro"></p>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+                <button type="submit" class="btn btn-primary">${item ? 'Salvar configurações' : 'Criar aba'}</button>
+            </div>
+        </form>
+    `);
+
+    document.querySelectorAll('#aba-cor-swatches .color-swatch').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('#aba-cor-swatches .color-swatch').forEach((b) => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            document.getElementById('aba-cor').value = btn.dataset.cor;
+        });
+    });
+
+    const cbPublica = document.getElementById('aba-publica');
+    const cbDiretoria = document.getElementById('aba-somente-diretoria');
+    const blocoRegras = document.getElementById('aba-regras-detalhe');
+    const selTipo = document.getElementById('aba-tipo');
+    const campoLink = document.getElementById('aba-campo-link');
+
+    function atualizarVisibilidadeRegras() {
+        const travar = cbPublica.checked || cbDiretoria.checked;
+        blocoRegras.classList.toggle('oculto', travar);
+    }
+
+    cbPublica.addEventListener('change', () => {
+        if (cbPublica.checked) cbDiretoria.checked = false;
+        atualizarVisibilidadeRegras();
+    });
+    cbDiretoria.addEventListener('change', () => {
+        if (cbDiretoria.checked) cbPublica.checked = false;
+        atualizarVisibilidadeRegras();
+    });
+    selTipo.addEventListener('change', () => {
+        campoLink.classList.toggle('oculto', selTipo.value !== 'LINK');
+    });
+
+    atualizarVisibilidadeRegras();
+    campoLink.classList.toggle('oculto', selTipo.value !== 'LINK');
+
+    document.getElementById('form-aba').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const erroEl = document.getElementById('form-aba-erro');
+        erroEl.textContent = '';
+
+        const publica = cbPublica.checked;
+        const soDiretoria = cbDiretoria.checked;
+        const cargos = (publica || soDiretoria)
+            ? []
+            : Array.from(document.querySelectorAll('input[name="aba-cargo"]:checked')).map((el) => el.value);
+        const setores = (publica || soDiretoria)
+            ? []
+            : Array.from(document.querySelectorAll('input[name="aba-setor"]:checked')).map((el) => Number(el.value));
+
+        const configuracoes = {
+            ...cfg,
+            permite_editar: document.getElementById('aba-permite-editar').checked,
+        };
+        if (selTipo.value === 'LINK') {
+            configuracoes.url_externa = document.getElementById('aba-url').value.trim();
+        } else {
+            delete configuracoes.url_externa;
+        }
+
+        const payload = {
+            nome: document.getElementById('aba-nome').value.trim(),
+            descricao: document.getElementById('aba-descricao').value.trim(),
+            cor: document.getElementById('aba-cor').value,
+            tipo: selTipo.value,
+            ordem: Number(document.getElementById('aba-ordem').value) || 0,
+            ativa: document.getElementById('aba-ativa').checked,
+            acesso_publico: publica,
+            somente_diretoria: soDiretoria,
+            cargos_permitidos: cargos,
+            setores_permitidos: setores,
+            configuracoes,
+        };
+
+        try {
+            let salva;
+            if (item) {
+                salva = await Api.request(`/api/abas/${item.id}/`, { method: 'PATCH', body: payload });
+                showToast('Configurações da aba salvas!', 'success');
+            } else {
+                salva = await Api.request('/api/abas/', { method: 'POST', body: payload });
+                showToast('Nova aba criada!', 'success');
+            }
+            closeModal();
+            await carregarTudo();
+            mudarView(`custom-${salva.id}`);
+        } catch (err) {
+            erroEl.textContent = err.message;
+        }
+    });
+}
+
+async function excluirAba(id) {
+    const item = state.abas.find((a) => a.id === id);
+    if (!confirm(`Deseja excluir a aba "${item?.nome}"?`)) return;
+    try {
+        await Api.request(`/api/abas/${id}/`, { method: 'DELETE' });
+        showToast('Aba excluída.', 'success');
+        if (state.view === `custom-${id}`) {
+            mudarView('dashboard');
+        }
+        await carregarTudo();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
 // ---------- INICIALIZAÇÃO ----------
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -863,6 +1238,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('btn-novo-setor').addEventListener('click', () => abrirModalSetor());
     document.getElementById('btn-nova-atividade').addEventListener('click', () => abrirModalAtividade());
     document.getElementById('btn-novo-evento').addEventListener('click', () => abrirModalEvento());
+    document.getElementById('btn-nova-aba').addEventListener('click', () => abrirModalNovaAba());
 
     atualizarSessao();
 });

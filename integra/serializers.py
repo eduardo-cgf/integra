@@ -1,6 +1,66 @@
 from rest_framework import serializers
-from .models import Setor, Atividade, Integrante, Evento
+from .models import Setor, Atividade, Integrante, Evento, AbaPersonalizada
 
+CARGOS_VALIDOS_ABA = {'COORDENADOR', 'TRABALHADOR'}
+
+
+class AbaPersonalizadaSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = AbaPersonalizada
+        fields = [
+            'id',
+            'nome',
+            'slug',
+            'descricao',
+            'cor',
+            'tipo',
+            'ordem',
+            'ativa',
+            'acesso_publico',
+            'somente_cargos_permitidos',
+            'cargos_permitidos',
+            'setores_permitidos',
+            'configuracoes',
+            'criada_por',
+            'criada_em',
+        ]
+        read_only_fields = ['slug', 'criada_por', 'criada_em']
+
+    def validate_cargos_permitidos(self, value):
+        if not isinstance(value, list):
+            raise serializers.ValidationError('Informe uma lista de cargos.')
+        invalidos = [c for c in value if c not in CARGOS_VALIDOS_ABA]
+        if invalidos:
+            raise serializers.ValidationError(f'Cargo(s) inválido(s): {", ".join(invalidos)}.')
+        # Remove duplicados mantendo ordem
+        return list(dict.fromkeys(value))
+
+    def validate_configuracoes(self, value):
+        if not isinstance(value, dict):
+            raise serializers.ValidationError('As configurações devem ser um objeto JSON.')
+        url = (value.get('url_externa') or '').strip()
+        if url and not (url.startswith('http://') or url.startswith('https://')):
+            raise serializers.ValidationError('A URL externa deve começar com http:// ou https://.')
+        return value
+
+    def validate(self, attrs):
+        inst = self.instance
+        acesso_publico = attrs.get('acesso_publico', getattr(inst, 'acesso_publico', False))
+        somente_cargos_permitidos = attrs.get('somente_cargos_permitidos', getattr(inst, 'somente_cargos_permitidos', False))
+        cargos = attrs.get('cargos_permitidos', getattr(inst, 'cargos_permitidos', []))
+
+        if 'setores_permitidos' in attrs:
+            tem_setores = len(attrs['setores_permitidos']) > 0
+        elif inst is not None:
+            tem_setores = inst.setores_permitidos.exists()
+        else:
+            tem_setores = False
+
+        if not acesso_publico and not somente_cargos_permitidos and not cargos and not tem_setores:
+            raise serializers.ValidationError(
+                'Defina quem pode acessar: marque "Todos os usuários", "Somente Diretoria" ou selecione ao menos um cargo/setor.'
+            )
+        return attrs
 
 class SetorSerializer(serializers.ModelSerializer):
     class Meta:
