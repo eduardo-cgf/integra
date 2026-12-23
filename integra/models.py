@@ -34,7 +34,7 @@ class Integrante(models.Model):
     nome = models.CharField(max_length=150)
     data_aniversario = models.DateField()
     celular = models.CharField(max_length=20, blank=True, null=True)
-    email = models.EmailField(max_length=150, unique=True, blank=True, null=True)
+    email = models.EmailField(max_length=150, blank=True, null=True)
     anjo = models.ForeignKey(
         'self',
         on_delete=models.SET_NULL,

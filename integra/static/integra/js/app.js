@@ -360,8 +360,8 @@ function abrirModalIntegrante(id = null) {
         const payload = {
             nome: document.getElementById('int-nome').value.trim(),
             data_aniversario: document.getElementById('int-aniversario').value,
-            celular: document.getElementById('int-celular').value.trim(),
-            email: document.getElementById('int-email').value.trim(),
+            celular: document.getElementById('int-celular').value.trim() || null,
+            email: document.getElementById('int-email').value.trim() || null,
             anjo: document.getElementById('int-anjo').value ? Number(document.getElementById('int-anjo').value) : null,
             setores: Array.from(document.querySelectorAll('input[name="int-setor"]:checked')).map((el) => Number(el.value)),
             atividades: Array.from(document.querySelectorAll('input[name="int-atividade"]:checked')).map((el) => Number(el.value)),
