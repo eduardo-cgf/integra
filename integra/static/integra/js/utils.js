@@ -394,6 +394,18 @@ function closeModal() {
     document.getElementById('modal-body').innerHTML = '';
 }
 
+function ativarTabelasResponsivas() {
+    document.querySelectorAll('.table-wrap table').forEach((tabela) => {
+        const tbody = tabela.tBodies[0];
+        new MutationObserver(() => {
+            const titulos = [...tabela.querySelectorAll('thead th')].map((th) => th.textContent.trim());
+            tbody.querySelectorAll('td:not([colspan])').forEach((td) => {
+                td.dataset.label = titulos[td.cellIndex] || '';
+            });
+        }).observe(tbody, { childList: true });
+    });
+}
+
 async function comBotaoOcupado(botao, acao) {
     const texto = botao.textContent;
     botao.disabled = true;

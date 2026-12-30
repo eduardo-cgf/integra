@@ -1005,6 +1005,29 @@ tbody tr:hover { background: #f8fafc; }
 
 /* ---------- RESPONSIVO ---------- */
 @media (max-width: 860px) {
+    .table-wrap table,
+    .table-wrap tbody,
+    .table-wrap tr,
+    .table-wrap td { display: block; width: 100%; }
+
+    .table-wrap thead { display: none; }
+
+    .table-wrap tr {
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 0.5rem 0.75rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .table-wrap td { border-bottom: none; padding: 0.4rem 0; }
+
+    .table-wrap td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 0.75rem;
+        font-weight: 800;
+        color: var(--text-muted);
+    }
     .sidebar { transform: translateX(-100%); }
     .sidebar.open { transform: translateX(0); }
     .main-area { margin-left: 0; }

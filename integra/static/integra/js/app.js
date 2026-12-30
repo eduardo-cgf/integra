@@ -217,6 +217,8 @@ function realizarLogout() {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
+    ativarTabelasResponsivas();
+    
     Api.onUnauthorized = () => {
         showToast('Sua sessão expirou. Entre novamente.', 'info');
         mostrarTela('login');
