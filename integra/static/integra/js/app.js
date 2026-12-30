@@ -98,10 +98,14 @@ async function carregarTudo() {
     } catch (err) {
         if (!Api.isAuthenticated()) {
             mostrarTela('login');
-            return;
+            return false;
+        }
+        if (err instanceof TypeError) { // falha de rede no fetch
+            showToast('Sem conexão com o servidor.', 'error');
+            return false;
         }
         mostrarTela('denied', err.message || 'Você não tem acesso a esta organização.');
-        return;
+        return false;
     }
 
     try {
@@ -147,8 +151,10 @@ async function carregarTudo() {
         } else {
             renderViewAtual();
         }
+        return true;
     } catch (err) {
         showToast(err.message, 'error');
+        return false;
     }
     finally {
         document.querySelector('.content').classList.remove('carregando');
@@ -245,8 +251,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('btn-denied-logout').addEventListener('click', realizarLogout);
 
     document.getElementById('btn-refresh-all').addEventListener('click', async () => {
-        await carregarTudo();
-        showToast('Dados atualizados.', 'info');
+        if (await carregarTudo()) {
+            showToast('Dados atualizados.', 'info');
+        }
     });
 
     document.querySelectorAll('.nav-item').forEach((btn) => {

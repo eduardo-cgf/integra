@@ -36,7 +36,6 @@ from .permissions import (
     setores_gerencia_atividades_ids,
     tem_acesso_org,
     usuario_pode_acessar_aba,
-    integrante_e_admin,
 )
 from .presets import aplicar_preset_organizacao
 from .serializers import (
