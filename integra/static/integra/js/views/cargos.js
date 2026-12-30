@@ -108,19 +108,21 @@ function abrirModalCargo(id = null) {
             pode_gerenciar_usuarios: document.getElementById('cargo-usuarios').checked,
         };
 
-        try {
-            if (item) {
-                await Api.request(`/api/cargos/${item.id}/`, { method: 'PATCH', body: payload });
-                showToast('Cargo atualizado!', 'success');
-            } else {
-                await Api.request('/api/cargos/', { method: 'POST', body: payload });
-                showToast('Cargo criado!', 'success');
+        await comBotaoOcupado(e.submitter, async () => {
+            try {
+                if (item) {
+                    await Api.request(`/api/cargos/${item.id}/`, { method: 'PATCH', body: payload });
+                    showToast('Cargo atualizado!', 'success');
+                } else {
+                    await Api.request('/api/cargos/', { method: 'POST', body: payload });
+                    showToast('Cargo criado!', 'success');
+                }
+                closeModal();
+                await carregarTudo();
+            } catch (err) {
+                erroEl.textContent = err.message;
             }
-            closeModal();
-            await carregarTudo();
-        } catch (err) {
-            erroEl.textContent = err.message;
-        }
+        });
     });
 }
 

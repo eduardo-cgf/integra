@@ -100,19 +100,21 @@ function abrirModalEvento(id = null) {
             horario: horarioRaw ? (horarioRaw.length === 5 ? `${horarioRaw}:00` : horarioRaw) : null,
         };
 
-        try {
-            if (item) {
-                await Api.request(`/api/eventos/${item.id}/`, { method: 'PATCH', body: payload });
-                showToast(`${rEv} atualizado!`, 'success');
-            } else {
-                await Api.request('/api/eventos/', { method: 'POST', body: { ...payload, presentes: [] } });
-                showToast(`${rEv} agendado!`, 'success');
+        await comBotaoOcupado(e.submitter, async () => {
+            try {
+                if (item) {
+                    await Api.request(`/api/eventos/${item.id}/`, { method: 'PATCH', body: payload });
+                    showToast(`${rEv} atualizado!`, 'success');
+                } else {
+                    await Api.request('/api/eventos/', { method: 'POST', body: { ...payload, presentes: [] } });
+                    showToast(`${rEv} agendado!`, 'success');
+                }
+                closeModal();
+                await carregarTudo();
+            } catch (err) {
+                erroEl.textContent = err.message;
             }
-            closeModal();
-            await carregarTudo();
-        } catch (err) {
-            erroEl.textContent = err.message;
-        }
+        });
     });
 }
 
@@ -202,17 +204,19 @@ function abrirModalChamada(eventoId) {
     document.getElementById('btn-salvar-chamada').addEventListener('click', async () => {
         const erroEl = document.getElementById('chamada-erro');
         erroEl.textContent = '';
-        try {
-            await Api.request(`/api/eventos/${evento.id}/`, {
-                method: 'PATCH',
-                body: { presentes: Array.from(presentesSet) },
-            });
-            showToast('Presenças salvas com sucesso!', 'success');
-            closeModal();
-            await carregarTudo();
-        } catch (err) {
-            erroEl.textContent = err.message;
-        }
+        await comBotaoOcupado(e.submitter, async () => {
+            try {
+                await Api.request(`/api/eventos/${evento.id}/`, {
+                    method: 'PATCH',
+                    body: { presentes: Array.from(presentesSet) },
+                });
+                showToast('Presenças salvas com sucesso!', 'success');
+                closeModal();
+                await carregarTudo();
+            } catch (err) {
+                erroEl.textContent = err.message;
+            }
+        });
     });
 
     renderListaChamada();

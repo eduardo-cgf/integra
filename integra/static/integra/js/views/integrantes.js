@@ -254,19 +254,21 @@ function abrirModalIntegrante(id = null) {
             }));
         }
 
-        try {
-            if (item) {
-                await Api.request(`/api/integrantes/${item.id}/`, { method: 'PATCH', body: payload });
-                showToast(`${rInt} atualizado com sucesso!`, 'success');
-            } else {
-                await Api.request('/api/integrantes/', { method: 'POST', body: payload });
-                showToast(`${rInt} cadastrado com sucesso!`, 'success');
+        await comBotaoOcupado(e.submitter, async () => {
+            try {
+                if (item) {
+                    await Api.request(`/api/integrantes/${item.id}/`, { method: 'PATCH', body: payload });
+                    showToast(`${rInt} atualizado com sucesso!`, 'success');
+                } else {
+                    await Api.request('/api/integrantes/', { method: 'POST', body: payload });
+                    showToast(`${rInt} cadastrado com sucesso!`, 'success');
+                }
+                closeModal();
+                await carregarTudo();
+            } catch (err) {
+                erroEl.textContent = err.message;
             }
-            closeModal();
-            await carregarTudo();
-        } catch (err) {
-            erroEl.textContent = err.message;
-        }
+        });
     });
 }
 

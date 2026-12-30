@@ -320,6 +320,9 @@ body {
     width: 100%;
     margin: 0 auto;
 }
+.content.carregando .view-section { display: none; }
+
+.content.carregando::before { content: 'Carregando...'; color: var(--text-muted); }
 
 /* ---------- CARDS & HERO ---------- */
 .hero-banner {

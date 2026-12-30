@@ -333,17 +333,19 @@ function abrirModalNovaAba(id = null) {
             configuracoes,
         };
 
-        try {
-            const salva = item
-                ? await Api.request(`/api/abas/${item.id}/`, { method: 'PATCH', body: payload })
-                : await Api.request('/api/abas/', { method: 'POST', body: payload });
-            showToast(item ? 'Configurações da aba salvas!' : 'Nova aba criada!', 'success');
-            closeModal();
-            await carregarTudo();
-            mudarView(`custom-${salva.id}`);
-        } catch (err) {
-            erroEl.textContent = err.message;
-        }
+        await comBotaoOcupado(e.submitter, async () => {
+            try {
+                const salva = item
+                    ? await Api.request(`/api/abas/${item.id}/`, { method: 'PATCH', body: payload })
+                    : await Api.request('/api/abas/', { method: 'POST', body: payload });
+                showToast(item ? 'Configurações da aba salvas!' : 'Nova aba criada!', 'success');
+                closeModal();
+                await carregarTudo();
+                mudarView(`custom-${salva.id}`);
+            } catch (err) {
+                erroEl.textContent = err.message;
+            }
+        });
     });
 }
 

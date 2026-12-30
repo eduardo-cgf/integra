@@ -134,19 +134,21 @@ function abrirModalUsuario(id = null) {
             if (senha) payload.password = senha;
         }
 
-        try {
-            if (item) {
-                await Api.request(`/api/usuarios/${item.id}/`, { method: 'PATCH', body: payload });
-                showToast('Usuário atualizado!', 'success');
-            } else {
-                await Api.request('/api/usuarios/', { method: 'POST', body: payload });
-                showToast('Usuário criado!', 'success');
+        await comBotaoOcupado(e.submitter, async () => {
+            try {
+                if (item) {
+                    await Api.request(`/api/usuarios/${item.id}/`, { method: 'PATCH', body: payload });
+                    showToast('Usuário atualizado!', 'success');
+                } else {
+                    await Api.request('/api/usuarios/', { method: 'POST', body: payload });
+                    showToast('Usuário criado!', 'success');
+                }
+                closeModal();
+                await carregarTudo();
+            } catch (err) {
+                erroEl.textContent = err.message;
             }
-            closeModal();
-            await carregarTudo();
-        } catch (err) {
-            erroEl.textContent = err.message;
-        }
+        });
     });
 }
 
@@ -187,20 +189,22 @@ function abrirModalVincularUsuario() {
         const erroEl = document.getElementById('form-vinc-erro');
         erroEl.textContent = '';
 
-        try {
-            await Api.request('/api/usuarios/vincular_existente/', {
-                method: 'POST',
-                body: {
-                    username: document.getElementById('vinc-username').value.trim(),
-                    integrante_id: Number(document.getElementById('vinc-integrante').value),
-                },
-            });
-            showToast('Conta vinculada com sucesso!', 'success');
-            closeModal();
-            await carregarTudo();
-        } catch (err) {
-            erroEl.textContent = err.message;
-        }
+        await comBotaoOcupado(e.submitter, async () => {
+            try {
+                await Api.request('/api/usuarios/vincular_existente/', {
+                    method: 'POST',
+                    body: {
+                        username: document.getElementById('vinc-username').value.trim(),
+                        integrante_id: Number(document.getElementById('vinc-integrante').value),
+                    },
+                });
+                showToast('Conta vinculada com sucesso!', 'success');
+                closeModal();
+                await carregarTudo();
+            } catch (err) {
+                erroEl.textContent = err.message;
+            }
+        });
     });
 }
 

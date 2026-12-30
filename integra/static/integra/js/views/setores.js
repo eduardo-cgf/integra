@@ -86,19 +86,21 @@ function abrirModalSetor(id = null) {
             is_diretoria: document.getElementById('set-diretoria').checked,
         };
 
-        try {
-            if (item) {
-                await Api.request(`/api/setores/${item.id}/`, { method: 'PATCH', body: payload });
-                showToast(`${rSet} atualizado!`, 'success');
-            } else {
-                await Api.request('/api/setores/', { method: 'POST', body: payload });
-                showToast(`${rSet} criado!`, 'success');
+        await comBotaoOcupado(e.submitter, async () => {
+            try {
+                if (item) {
+                    await Api.request(`/api/setores/${item.id}/`, { method: 'PATCH', body: payload });
+                    showToast(`${rSet} atualizado!`, 'success');
+                } else {
+                    await Api.request('/api/setores/', { method: 'POST', body: payload });
+                    showToast(`${rSet} criado!`, 'success');
+                }
+                closeModal();
+                await carregarTudo();
+            } catch (err) {
+                erroEl.textContent = err.message;
             }
-            closeModal();
-            await carregarTudo();
-        } catch (err) {
-            erroEl.textContent = err.message;
-        }
+        });
     });
 }
 

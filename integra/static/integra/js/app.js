@@ -105,7 +105,12 @@ async function carregarTudo() {
     }
 
     try {
+        const primeiraCarga = !state.me;
         state.me = me;
+        if (primeiraCarga) {
+            mostrarTela('app');
+            document.querySelector('.content').classList.add('carregando');
+        }
         const [config, cargos, setores, atividades, integrantes, eventos, abas] = await Promise.all([
             Api.request('/api/config/'),
             Api.fetchAll('/api/cargos/'),
@@ -144,6 +149,9 @@ async function carregarTudo() {
         }
     } catch (err) {
         showToast(err.message, 'error');
+    }
+    finally {
+        document.querySelector('.content').classList.remove('carregando');
     }
 }
 

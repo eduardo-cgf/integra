@@ -96,19 +96,21 @@ function abrirModalAtividade(id = null) {
             payload.setores = selecionados;
         }
 
-        try {
-            if (item) {
-                await Api.request(`/api/atividades/${item.id}/`, { method: 'PATCH', body: payload });
-                showToast(`${rAtiv} atualizada!`, 'success');
-            } else {
-                await Api.request('/api/atividades/', { method: 'POST', body: payload });
-                showToast(`${rAtiv} criada!`, 'success');
+        await comBotaoOcupado(e.submitter, async () => {
+            try {
+                if (item) {
+                    await Api.request(`/api/atividades/${item.id}/`, { method: 'PATCH', body: payload });
+                    showToast(`${rAtiv} atualizada!`, 'success');
+                } else {
+                    await Api.request('/api/atividades/', { method: 'POST', body: payload });
+                    showToast(`${rAtiv} criada!`, 'success');
+                }
+                closeModal();
+                await carregarTudo();
+            } catch (err) {
+                erroEl.textContent = err.message;
             }
-            closeModal();
-            await carregarTudo();
-        } catch (err) {
-            erroEl.textContent = err.message;
-        }
+        });
     });
 }
 

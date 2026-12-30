@@ -393,3 +393,15 @@ function closeModal() {
     document.getElementById('modal-backdrop').classList.add('oculto');
     document.getElementById('modal-body').innerHTML = '';
 }
+
+async function comBotaoOcupado(botao, acao) {
+    const texto = botao.textContent;
+    botao.disabled = true;
+    botao.textContent = 'Salvando...';
+    try {
+        await acao();
+    } finally {
+        botao.disabled = false;
+        botao.textContent = texto;
+    }
+}

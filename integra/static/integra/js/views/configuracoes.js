@@ -277,39 +277,41 @@ function renderConfiguracoes() {
             },
         };
 
-        try {
-            let updated = await Api.request('/api/config/', {
-                method: 'PATCH',
-                body: payload,
-            });
-
-            const logoFile = document.getElementById('orgcfg-logo').files[0];
-            const simboloFile = document.getElementById('orgcfg-simbolo').files[0];
-            if (logoFile || simboloFile) {
-                const fd = new FormData();
-                if (logoFile) fd.append('logo', logoFile);
-                if (simboloFile) fd.append('simbolo', simboloFile);
-                updated = await Api.request('/api/config/', {
+        await comBotaoOcupado(e.submitter, async () => {
+            try {
+                let updated = await Api.request('/api/config/', {
                     method: 'PATCH',
-                    body: fd,
+                    body: payload,
                 });
-            }
 
-            state.config = updated;
-            if (state.me?.organizacao) {
-                state.me.organizacao.nome = updated.organizacao_nome;
-                state.me.organizacao.visivel_na_landing = updated.visivel_na_landing;
-            }
+                const logoFile = document.getElementById('orgcfg-logo').files[0];
+                const simboloFile = document.getElementById('orgcfg-simbolo').files[0];
+                if (logoFile || simboloFile) {
+                    const fd = new FormData();
+                    if (logoFile) fd.append('logo', logoFile);
+                    if (simboloFile) fd.append('simbolo', simboloFile);
+                    updated = await Api.request('/api/config/', {
+                        method: 'PATCH',
+                        body: fd,
+                    });
+                }
 
-            aplicarConfigVisual();
-            aplicarRotulosUI();
-            aplicarPermissoesUI();
-            preencherFiltrosSelect();
-            renderSidebarAbas();
-            renderConfiguracoes();
-            showToast('Configurações salvas!', 'success');
-        } catch (err) {
-            erroEl.textContent = err.message;
-        }
+                state.config = updated;
+                if (state.me?.organizacao) {
+                    state.me.organizacao.nome = updated.organizacao_nome;
+                    state.me.organizacao.visivel_na_landing = updated.visivel_na_landing;
+                }
+
+                aplicarConfigVisual();
+                aplicarRotulosUI();
+                aplicarPermissoesUI();
+                preencherFiltrosSelect();
+                renderSidebarAbas();
+                renderConfiguracoes();
+                showToast('Configurações salvas!', 'success');
+            } catch (err) {
+                erroEl.textContent = err.message;
+            }
+        });
     });
 }
