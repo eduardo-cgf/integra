@@ -201,10 +201,10 @@ function abrirModalChamada(eventoId) {
         renderListaChamada();
     });
 
-    document.getElementById('btn-salvar-chamada').addEventListener('click', async () => {
+    document.getElementById('btn-salvar-chamada').addEventListener('click', async (e) => {
         const erroEl = document.getElementById('chamada-erro');
         erroEl.textContent = '';
-        await comBotaoOcupado(e.submitter, async () => {
+        await comBotaoOcupado(e.currentTarget, async () => {
             try {
                 await Api.request(`/api/eventos/${evento.id}/`, {
                     method: 'PATCH',
