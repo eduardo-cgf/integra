@@ -383,15 +383,29 @@ function showToast(msg, tipo = 'info') {
     setTimeout(() => el.remove(), 4000);
 }
 
+let focoAnterior = null;
+
 function openModal(titulo, html) {
+    focoAnterior = document.activeElement;
     document.getElementById('modal-title').textContent = titulo;
-    document.getElementById('modal-body').innerHTML = html;
+    const corpo = document.getElementById('modal-body');
+    corpo.innerHTML = html;
     document.getElementById('modal-backdrop').classList.remove('oculto');
+
+    // liga cada label ao campo do mesmo grupo
+    corpo.querySelectorAll('.form-group').forEach((grupo) => {
+        const label = grupo.querySelector(':scope > label.field-label');
+        const campo = grupo.querySelector(':scope > input:not([type="hidden"]), :scope > select, :scope > textarea');
+        if (label && campo?.id) label.htmlFor = campo.id;
+    });
+
+    corpo.querySelector('input:not([type="hidden"]):not(:disabled), select:not(:disabled), textarea:not(:disabled)')?.focus();
 }
 
 function closeModal() {
     document.getElementById('modal-backdrop').classList.add('oculto');
     document.getElementById('modal-body').innerHTML = '';
+    focoAnterior?.focus(); // devolve o foco para onde estava
 }
 
 function ativarTabelasResponsivas() {

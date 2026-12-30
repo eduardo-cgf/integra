@@ -290,7 +290,7 @@
 
     <!-- MODAL GENÉRICO -->
     <div id="modal-backdrop" class="modal-backdrop oculto">
-        <div class="modal-box">
+        <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
             <div class="modal-header">
                 <h3 id="modal-title">Modal</h3>
                 <button id="btn-modal-close" class="modal-close" aria-label="Fechar">&times;</button>
@@ -303,17 +303,17 @@
     <div id="toast-container" class="toast-container"></div>
 
     <script>window.INTEGRA_ORG_SLUG = "{{ org_slug|escapejs }}";</script>
-    <script src="{% static 'integra/js/api.js' %}?v=10"></script>
-    <script src="{% static 'integra/js/utils.js' %}?v=10"></script>
-    <script src="{% static 'integra/js/views/dashboard.js' %}?v=10"></script>
-    <script src="{% static 'integra/js/views/integrantes.js' %}?v=10"></script>
-    <script src="{% static 'integra/js/views/setores.js' %}?v=10"></script>
-    <script src="{% static 'integra/js/views/atividades.js' %}?v=10"></script>
-    <script src="{% static 'integra/js/views/eventos.js' %}?v=10"></script>
-    <script src="{% static 'integra/js/views/abas.js' %}?v=10"></script>
-    <script src="{% static 'integra/js/views/usuarios.js' %}?v=10"></script>
-    <script src="{% static 'integra/js/views/cargos.js' %}?v=10"></script>
-    <script src="{% static 'integra/js/views/configuracoes.js' %}?v=10"></script>
-    <script src="{% static 'integra/js/app.js' %}?v=10"></script>
+    <script src="{% static 'integra/js/api.js' %}?v=11"></script>
+    <script src="{% static 'integra/js/utils.js' %}?v=11"></script>
+    <script src="{% static 'integra/js/views/dashboard.js' %}?v=11"></script>
+    <script src="{% static 'integra/js/views/integrantes.js' %}?v=11"></script>
+    <script src="{% static 'integra/js/views/setores.js' %}?v=11"></script>
+    <script src="{% static 'integra/js/views/atividades.js' %}?v=11"></script>
+    <script src="{% static 'integra/js/views/eventos.js' %}?v=11"></script>
+    <script src="{% static 'integra/js/views/abas.js' %}?v=11"></script>
+    <script src="{% static 'integra/js/views/usuarios.js' %}?v=11"></script>
+    <script src="{% static 'integra/js/views/cargos.js' %}?v=11"></script>
+    <script src="{% static 'integra/js/views/configuracoes.js' %}?v=11"></script>
+    <script src="{% static 'integra/js/app.js' %}?v=11"></script>
 </body>
 </html>

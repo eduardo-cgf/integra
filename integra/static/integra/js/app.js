@@ -269,8 +269,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('sidebar-overlay').addEventListener('click', fecharMenuMobile);
 
     document.getElementById('btn-modal-close').addEventListener('click', closeModal);
-    document.getElementById('modal-backdrop').addEventListener('click', (e) => {
-        if (e.target.id === 'modal-backdrop') closeModal();
+    document.addEventListener('keydown', (e) => {
+        const aberto = !document.getElementById('modal-backdrop').classList.contains('oculto');
+        if (e.key === 'Escape' && aberto) closeModal();
     });
 
     document.getElementById('filtro-int-busca').addEventListener('input', renderIntegrantes);
