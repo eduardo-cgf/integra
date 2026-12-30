@@ -1,0 +1,2938 @@
+﻿===== C:\Users\eduar\OneDrive\Área de Trabalho\projects\integra\integra\static\integra\css\style.css =====
+:root {
+    --meac-blue: #0077b6;
+    --meac-blue-dark: #005b8c;
+    --meac-green: #76b82a;
+    --meac-yellow: #ffc200;
+    --meac-red: #d61a1a;
+    --meac-purple: #6b5ba6;
+    --meac-orange: #f27d0c;
+    --meac-dark: #1c1917;
+
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --surface-soft: #f8fafc;
+    --border: #e5e7eb;
+    --text: #1f2937;
+    --text-muted: #64748b;
+    --radius: 14px;
+    --radius-sm: 9px;
+    --shadow: 0 8px 28px rgba(28, 25, 23, 0.06);
+    --sidebar-w: 260px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+.oculto { display: none !important; }
+
+/* Faixa superior com as 5 cores da MEAC */
+.meac-stripe {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    z-index: 1000;
+    background: linear-gradient(
+        90deg,
+        var(--meac-blue) 0% 20%,
+        var(--meac-yellow) 20% 40%,
+        var(--meac-red) 40% 60%,
+        var(--meac-purple) 60% 80%,
+        var(--meac-green) 80% 100%
+    );
+}
+
+/* ---------- LOGIN ---------- */
+.login-screen {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    background:
+        radial-gradient(circle at 12% 18%, rgba(0, 119, 182, 0.09), transparent 36%),
+        radial-gradient(circle at 88% 82%, rgba(242, 125, 12, 0.09), transparent 36%),
+        var(--bg);
+}
+
+.login-card {
+    width: 100%;
+    max-width: 430px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 2.25rem 2rem;
+    box-shadow: var(--shadow);
+    text-align: center;
+}
+
+.login-logo {
+    max-width: 300px;
+    width: 100%;
+    height: auto;
+    margin-bottom: 0.5rem;
+}
+
+.login-subtitle {
+    margin: 0 0 1.5rem;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    text-align: left;
+}
+
+/* ---------- LAYOUT PRINCIPAL ---------- */
+.app-shell {
+    display: flex;
+    min-height: 100vh;
+    padding-top: 5px;
+}
+
+.sidebar {
+    width: var(--sidebar-w);
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 5px;
+    bottom: 0;
+    left: 0;
+    z-index: 200;
+    transition: transform 0.25s ease;
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1.25rem 1.25rem 1rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.sidebar-brand img {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+}
+
+.brand-title {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--meac-dark);
+    line-height: 1.1;
+}
+
+.brand-sub {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--meac-blue);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.sidebar-nav {
+    padding: 1rem 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    flex: 1;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 0.96rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.15s, color 0.15s;
+}
+
+.nav-item:hover {
+    background: var(--surface-soft);
+    color: var(--meac-dark);
+}
+
+.nav-item.active {
+    background: rgba(0, 119, 182, 0.1);
+    color: var(--meac-blue);
+}
+
+.nav-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.sidebar-footer {
+    padding: 1rem 1.25rem;
+    border-top: 1px solid var(--border);
+    text-align: center;
+}
+
+.tagline {
+    display: block;
+    font-family: 'Caveat', cursive;
+    font-size: 1.35rem;
+    color: var(--meac-orange);
+    margin-bottom: 0.65rem;
+}
+
+.main-area {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0.9rem 1.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    position: sticky;
+    top: 5px;
+    z-index: 100;
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.topbar h1 {
+    margin: 0;
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--meac-dark);
+}
+
+.btn-menu-mobile {
+    display: none;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.45rem 0.7rem;
+    font-size: 1.15rem;
+    cursor: pointer;
+}
+
+.content {
+    padding: 1.75rem;
+    max-width: 1180px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+/* ---------- CARDS & HERO ---------- */
+.hero-banner {
+    background: linear-gradient(135deg, #0077b6 0%, #005b8c 65%, #6b5ba6 100%);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 1.75rem 2rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    box-shadow: var(--shadow);
+}
+
+.hero-banner h2 {
+    margin: 0 0 0.45rem;
+    font-size: 1.45rem;
+    font-weight: 800;
+}
+
+.hero-banner p {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    opacity: 0.94;
+    max-width: 720px;
+}
+
+.hero-symbol {
+    width: 76px;
+    height: 76px;
+    background: #fff;
+    border-radius: 50%;
+    padding: 8px;
+    object-fit: contain;
+    flex-shrink: 0;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--meac-blue);
+    border-radius: var(--radius);
+    padding: 1.15rem 1.3rem;
+    box-shadow: var(--shadow);
+}
+
+.stat-card.green  { border-top-color: var(--meac-green); }
+.stat-card.purple { border-top-color: var(--meac-purple); }
+.stat-card.orange { border-top-color: var(--meac-orange); }
+
+.stat-label {
+    font-size: 0.82rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--meac-dark);
+    margin-top: 0.2rem;
+}
+
+.dash-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1.25rem;
+}
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.4rem 1.5rem;
+    box-shadow: var(--shadow);
+    margin-bottom: 1.25rem;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1.1rem;
+}
+
+.card-header h2, .card-header h3 {
+    margin: 0;
+    color: var(--meac-dark);
+}
+
+.cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 1.1rem;
+}
+
+.entity-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--meac-blue);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.85rem;
+}
+
+.entity-card h3 {
+    margin: 0 0 0.4rem;
+    font-size: 1.1rem;
+    color: var(--meac-dark);
+}
+
+.entity-card p {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+
+.entity-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.65rem;
+}
+
+.entity-actions {
+    display: flex;
+    gap: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+}
+
+/* ---------- FILTROS, INPUTS E BOTÕES ---------- */
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.toolbar input, .toolbar select {
+    flex: 1;
+    min-width: 190px;
+}
+
+label.field-label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--meac-dark);
+    margin-bottom: 0.3rem;
+}
+
+.form-group { margin-bottom: 0.95rem; }
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.85rem;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="email"],
+input[type="date"],
+input[type="time"],
+select,
+textarea {
+    width: 100%;
+    padding: 0.65rem 0.85rem;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 0.94rem;
+    background: #fff;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.18s, box-shadow 0.18s;
+}
+
+textarea { min-height: 92px; resize: vertical; }
+
+input:focus, select:focus, textarea:focus {
+    border-color: var(--meac-blue);
+    box-shadow: 0 0 0 3px rgba(0, 119, 182, 0.13);
+}
+
+.btn {
+    padding: 0.6rem 1.05rem;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.08s;
+}
+
+.btn:active { transform: scale(0.98); }
+.btn-sm { padding: 0.38rem 0.72rem; font-size: 0.82rem; }
+
+.btn-primary { background: var(--meac-blue); color: #fff; }
+.btn-primary:hover { background: var(--meac-blue-dark); }
+
+.btn-success { background: var(--meac-green); color: #fff; }
+.btn-success:hover { background: #629a21; }
+
+.btn-outline {
+    background: #fff;
+    color: var(--text);
+    border: 1.5px solid var(--border);
+}
+.btn-outline:hover { border-color: var(--meac-blue); color: var(--meac-blue); }
+
+.btn-danger-outline {
+    background: #fff;
+    color: var(--meac-red);
+    border: 1.5px solid rgba(214, 26, 26, 0.3);
+}
+.btn-danger-outline:hover { background: var(--meac-red); color: #fff; }
+
+/* ---------- TABELAS E BADGES ---------- */
+.table-wrap { overflow-x: auto; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    text-align: left;
+    padding: 0.75rem 0.65rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+}
+
+th {
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    background: var(--surface-soft);
+}
+
+tbody tr:hover { background: #f8fafc; }
+
+.badge {
+    display: inline-block;
+    padding: 0.22rem 0.62rem;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 800;
+    margin: 0.12rem 0.25rem 0.12rem 0;
+}
+
+.badge-blue   { background: rgba(0, 119, 182, 0.12); color: #005b8c; }
+.badge-green  { background: rgba(118, 184, 42, 0.18); color: #487713; }
+.badge-yellow { background: rgba(255, 194, 0, 0.26); color: #7a5c00; }
+.badge-purple { background: rgba(107, 91, 166, 0.16); color: #4f4182; }
+.badge-red    { background: rgba(214, 26, 26, 0.12); color: #a11212; }
+.badge-orange { background: rgba(242, 125, 12, 0.16); color: #b55900; }
+.badge-gray   { background: #eef2f6; color: #475569; }
+
+.list-clean {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.list-clean li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.65rem 0;
+    border-bottom: 1px solid var(--border);
+    gap: 0.75rem;
+}
+
+.list-clean li:last-child { border-bottom: none; }
+
+.empty-state {
+    text-align: center;
+    color: var(--text-muted);
+    padding: 1.75rem 1rem;
+    font-size: 0.94rem;
+}
+
+/* ---------- CHECKLISTS E MODAIS ---------- */
+.check-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+    gap: 0.45rem;
+    max-height: 210px;
+    overflow-y: auto;
+    padding: 0.6rem;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-soft);
+}
+
+.check-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.88rem;
+    padding: 0.35rem 0.5rem;
+    border-radius: 6px;
+    background: #fff;
+    border: 1px solid var(--border);
+    cursor: pointer;
+}
+
+.check-item input { width: auto; margin: 0; }
+.check-item.disabled { opacity: 0.48; cursor: not-allowed; background: #f1f5f9; }
+
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(28, 25, 23, 0.48);
+    backdrop-filter: blur(2px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    z-index: 500;
+}
+
+.modal-box {
+    width: 100%;
+    max-width: 600px;
+    max-height: 90vh;
+    background: var(--surface);
+    border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.modal-header {
+    padding: 1.15rem 1.4rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h3 { margin: 0; font-size: 1.15rem; color: var(--meac-dark); }
+
+.modal-close {
+    background: transparent;
+    border: none;
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+.modal-body {
+    padding: 1.3rem 1.4rem;
+    overflow-y: auto;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.65rem;
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+}
+
+.info-box {
+    background: rgba(0, 119, 182, 0.08);
+    color: #005b8c;
+    padding: 0.65rem 0.9rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.86rem;
+    font-weight: 700;
+    margin-bottom: 0.9rem;
+}
+
+.erro {
+    color: var(--meac-red);
+    font-size: 0.88rem;
+    font-weight: 700;
+    margin-top: 0.6rem;
+}
+
+/* ---------- TOAST ---------- */
+.toast-container {
+    position: fixed;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    z-index: 900;
+}
+
+.toast {
+    padding: 0.8rem 1.15rem;
+    border-radius: 10px;
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.9rem;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.16);
+    max-width: 360px;
+}
+
+.toast-success { background: var(--meac-green); }
+.toast-error   { background: var(--meac-red); }
+.toast-info    { background: var(--meac-blue); }
+
+.sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35);
+    z-index: 150;
+}
+
+/* ---------- RESPONSIVO ---------- */
+@media (max-width: 860px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main-area { margin-left: 0; }
+    .btn-menu-mobile { display: inline-flex; }
+    .hero-banner { flex-direction: column-reverse; text-align: center; }
+    .form-row { grid-template-columns: 1fr; }
+}
+
+/* ---------- ABAS DINÂMICAS & BOTÃO (+) ---------- */
+.sidebar-nav {
+    overflow-y: auto;
+    min-height: 0;
+}
+
+.nav-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 0.5rem 0.6rem;
+}
+
+.dynamic-nav-items {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.btn-nova-aba {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.62rem 0.9rem;
+    margin-bottom: 0.9rem;
+    border: 1.5px dashed #cbd5e1;
+    border-radius: 10px;
+    background: var(--surface-soft);
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: border-color 0.16s, background 0.16s, color 0.16s, transform 0.08s;
+}
+
+.btn-nova-aba:hover {
+    border-style: solid;
+    border-color: var(--meac-blue);
+    background: rgba(0, 119, 182, 0.08);
+    color: var(--meac-blue);
+}
+
+.btn-nova-aba:active {
+    transform: scale(0.98);
+}
+
+.btn-nova-aba-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: rgba(0, 119, 182, 0.14);
+    color: var(--meac-blue);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    line-height: 1;
+    font-weight: 800;
+}
+
+.config-section {
+    padding: 0.95rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-soft);
+    margin-bottom: 1rem;
+}
+
+.config-section-title {
+    font-size: 0.82rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--meac-blue);
+    margin: 0 0 0.7rem;
+}
+
+.color-swatch-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    align-items: center;
+    padding-top: 0.15rem;
+}
+
+.color-swatch {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.12s;
+}
+
+.color-swatch:hover {
+    transform: scale(1.1);
+}
+
+.color-swatch.selected {
+    border-color: #fff;
+    box-shadow: 0 0 0 2.5px var(--meac-dark);
+}
+
+.sidebar-search {
+    margin: 0.25rem 0 0.35rem;
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 0.45rem 0.7rem;
+    font-size: 0.84rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-soft);
+}
+
+.sidebar-search input:focus {
+    background: #fff;
+    border-color: var(--meac-blue);
+    box-shadow: 0 0 0 2px rgba(0, 119, 182, 0.12);
+}
+
+.sidebar-empty-search {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    padding: 0.45rem 0.85rem;
+}
+
+/* ---------- CARGOS INLINE & INFO DO USUÁRIO ---------- */
+
+input[type="number"] {
+    width: 100%;
+    padding: 0.65rem 0.85rem;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 0.94rem;
+    background: #fff;
+    color: var(--text);
+    outline: none;
+}
+
+.vinculo-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    max-height: 230px;
+    overflow-y: auto;
+    padding: 0.6rem;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-soft);
+}
+
+.vinculo-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.45rem 0.65rem;
+    border-radius: 7px;
+    background: #fff;
+    border: 1px solid var(--border);
+}
+
+.vinculo-row label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    flex: 1;
+    min-width: 0;
+}
+
+.vinculo-row label input[type="checkbox"] {
+    width: auto;
+    margin: 0;
+}
+
+.vinculo-row select.cargo-select {
+    width: 155px;
+    padding: 0.35rem 0.55rem;
+    font-size: 0.84rem;
+    flex-shrink: 0;
+}
+
+.sidebar-user-info {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-bottom: 0.6rem;
+    line-height: 1.35;
+}
+
+.sidebar-user-info strong {
+    color: var(--meac-dark);
+}
+
+===== C:\Users\eduar\OneDrive\Área de Trabalho\projects\integra\integra\static\integra\js\views\abas.js =====
+function renderSidebarAbas() {
+    const btnNova = document.getElementById('btn-nova-aba');
+    btnNova.classList.toggle('oculto', !podeGerenciarAbas());
+
+    const container = document.getElementById('dynamic-nav-items');
+    const divider = document.getElementById('dynamic-nav-divider');
+    const searchWrap = document.getElementById('dynamic-nav-search-wrap');
+
+    const visiveis = state.abas.filter((a) => a.ativa || a.pode_editar);
+    divider.classList.toggle('oculto', visiveis.length === 0);
+    searchWrap.classList.toggle('oculto', visiveis.length === 0);
+
+    const termo = (state.abaBusca || '').trim().toLowerCase();
+    const filtradas = !termo
+        ? visiveis
+        : visiveis.filter((a) =>
+            (a.nome || '').toLowerCase().includes(termo) ||
+            (a.descricao || '').toLowerCase().includes(termo)
+        );
+
+    if (visiveis.length > 0 && filtradas.length === 0) {
+        container.innerHTML = '<div class="sidebar-empty-search">Nenhuma aba encontrada.</div>';
+        return;
+    }
+
+    container.innerHTML = filtradas.map((aba) => {
+        const viewKey = `custom-${aba.id}`;
+        const ativa = state.view === viewKey ? 'active' : '';
+        const sufixoInativa = aba.ativa ? '' : ' <small style="opacity:.6">(oculta)</small>';
+        return `
+            <button class="nav-item ${ativa}" data-view="${viewKey}">
+                <span class="nav-dot" style="background:${esc(aba.cor || '#0077b6')}"></span>
+                <span>${esc(aba.nome)}${sufixoInativa}</span>
+            </button>`;
+    }).join('');
+
+    container.querySelectorAll('.nav-item').forEach((btn) => {
+        btn.addEventListener('click', () => mudarView(btn.dataset.view));
+    });
+}
+
+function badgesAcessoAba(aba) {
+    const badges = [];
+    if (aba.acesso_publico) {
+        badges.push('<span class="badge badge-green">Todos os usuários logados</span>');
+    } else if (aba.somente_cargos_permitidos) {
+        badges.push('<span class="badge badge-red">Somente Diretoria</span>');
+    } else {
+        (aba.cargos_permitidos || []).forEach((cargo) => {
+            badges.push(`<span class="badge badge-purple">${esc(LABELS_CARGO[cargo] || cargo)}</span>`);
+        });
+        (aba.setores_permitidos || []).forEach((sid) => {
+            badges.push(badgeSetor(sid));
+        });
+    }
+    return badges.join('') || '<span class="badge badge-gray">Sem regra definida</span>';
+}
+
+function renderAbaPersonalizada(abaId) {
+    const sec = document.getElementById('view-custom');
+    const aba = state.abas.find((a) => a.id === abaId);
+
+    if (!aba) {
+        mudarView('dashboard');
+        return;
+    }
+
+    const cfg = aba.configuracoes || {};
+    const url = (cfg.url_externa || '').trim();
+    const acoes = aba.pode_editar
+        ? `
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <button class="btn btn-sm btn-outline" onclick="abrirModalNovaAba(${aba.id})">Configurar aba</button>
+                <button class="btn btn-sm btn-danger-outline" onclick="excluirAba(${aba.id})">Excluir aba</button>
+            </div>`
+        : '';
+
+    const corpoHtml = (aba.tipo === 'LINK' && urlSegura(url))
+        ? `
+            <div class="empty-state">
+                <p style="margin-bottom:1rem;">Esta aba redireciona para um recurso externo:</p>
+                <a class="btn btn-primary" href="${esc(url)}" target="_blank" rel="noopener noreferrer">
+                    Abrir link externo
+                </a>
+            </div>`
+        : `
+            <div class="empty-state">
+                Base da aba criada no tipo <strong>${esc(LABELS_TIPO_ABA[aba.tipo] || aba.tipo)}</strong>.<br>
+                <small style="color:var(--text-muted)">Assim que as regras de conteúdo forem definidas, os módulos entram aqui.</small>
+            </div>`;
+
+    sec.innerHTML = `
+        <div class="card" style="border-top:4px solid ${esc(aba.cor || '#0077b6')}">
+            <div class="card-header">
+                <div>
+                    <h2 style="display:flex;align-items:center;gap:0.55rem;">
+                        <span class="nav-dot" style="width:12px;height:12px;background:${esc(aba.cor || '#0077b6')}"></span>
+                        ${esc(aba.nome)}
+                        ${aba.ativa ? '' : '<span class="badge badge-gray">Oculta</span>'}
+                    </h2>
+                    ${aba.descricao ? `<p style="margin:0.4rem 0 0;color:var(--text-muted);">${esc(aba.descricao)}</p>` : ''}
+                </div>
+                ${acoes}
+            </div>
+
+            <div class="config-section">
+                <div class="config-section-title">Quem pode acessar</div>
+                <div class="entity-meta" style="margin-top:0;">${badgesAcessoAba(aba)}</div>
+                <div style="margin-top:0.65rem;font-size:0.84rem;color:var(--text-muted);">
+                    Tipo: <strong>${esc(LABELS_TIPO_ABA[aba.tipo] || aba.tipo)}</strong> ·
+                    Edição pelos membros autorizados: <strong>${cfg.permite_editar ? 'Permitida' : 'Apenas leitura'}</strong>
+                </div>
+            </div>
+
+            <div style="padding-top:0.5rem;">${corpoHtml}</div>
+        </div>
+    `;
+}
+
+function abrirModalNovaAba(id = null) {
+    const ehDiretoria = isDiretoria();
+    const item = id ? state.abas.find((a) => a.id === id) : null;
+    const cfg = item?.configuracoes || {};
+    const corAtual = item?.cor || '#0077b6';
+    const cargosMarcados = new Set(item?.cargos_permitidos || []);
+    const setoresMarcados = new Set(item?.setores_permitidos || []);
+
+    const swatchesHtml = CORES_ABA_MEAC.map((c) => `
+        <button type="button"
+                class="color-swatch ${corAtual === c.hex ? 'selected' : ''}"
+                data-cor="${c.hex}"
+                title="${c.nome}"
+                style="background:${c.hex}"></button>
+    `).join('');
+
+    openModal(item ? `Configurar Aba — ${item.nome}` : 'Nova Aba Personalizada', `
+        <form id="form-aba">
+            <div class="config-section">
+                <div class="config-section-title">1. Identidade da aba</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="field-label" for="aba-nome">Nome da aba *</label>
+                        <input type="text" id="aba-nome" required maxlength="60" placeholder="Ex.: Escala de Som, Anjos..." value="${esc(item?.nome || '')}">
+                    </div>
+                    <div class="form-group">
+                        <label class="field-label" for="aba-tipo">Tipo</label>
+                        <select id="aba-tipo">
+                            <option value="CONTEUDO" ${!item || item.tipo === 'CONTEUDO' ? 'selected' : ''}>Painel / Conteúdo livre</option>
+                            <option value="LISTA" ${item?.tipo === 'LISTA' ? 'selected' : ''}>Lista / Checklist de demandas</option>
+                            <option value="LINK" ${item?.tipo === 'LINK' ? 'selected' : ''}>Link externo</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="field-label" for="aba-descricao">Descrição / finalidade</label>
+                    <textarea id="aba-descricao" style="min-height:70px;" placeholder="Para que serve esta aba?">${esc(item?.descricao || '')}</textarea>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="field-label">Cor na barra lateral</label>
+                    <input type="hidden" id="aba-cor" value="${esc(corAtual)}">
+                    <div class="color-swatch-row" id="aba-cor-swatches">${swatchesHtml}</div>
+                </div>
+            </div>
+
+            <div class="config-section">
+                <div class="config-section-title">2. Quem pode acessar esta aba?</div>
+                <div style="display:flex;flex-wrap:wrap;gap:0.65rem;margin-bottom:0.85rem;">
+                    <label class="check-item">
+                        <input type="checkbox" id="aba-publica" ${item?.acesso_publico ? 'checked' : ''}>
+                        <span>Todos os usuários logados</span>
+                    </label>
+                    <label class="check-item ${ehDiretoria ? '' : 'oculto'}">
+                        <input type="checkbox" id="aba-somente-diretoria" ${ehDiretoria && item?.somente_cargos_permitidos ? 'checked' : ''} ${ehDiretoria ? '' : 'disabled'}>
+                        <span>Somente Diretoria</span>
+                    </label>
+                </div>
+
+                <div id="aba-regras-detalhe">
+                    <p style="margin:0 0 0.7rem;font-size:0.82rem;color:var(--text-muted);">
+                        Se marcar <strong>cargo(s) e setor(es)</strong> juntos, entra apenas quem tiver aquele cargo naquele setor.
+                    </p>
+                    <div class="form-group">
+                        <label class="field-label">Cargos permitidos</label>
+                        <div class="check-grid" style="max-height:none;">
+                            <label class="check-item">
+                                <input type="checkbox" name="aba-cargo" value="COORDENADOR" ${cargosMarcados.has('COORDENADOR') ? 'checked' : ''}>
+                                <span>Coordenador</span>
+                            </label>
+                            <label class="check-item">
+                                <input type="checkbox" name="aba-cargo" value="TRABALHADOR" ${cargosMarcados.has('TRABALHADOR') ? 'checked' : ''}>
+                                <span>Trabalhador</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label class="field-label">Setores permitidos</label>
+                        <div class="check-grid">
+                            ${state.setores.map((s) => `
+                                <label class="check-item">
+                                    <input type="checkbox" name="aba-setor" value="${s.id}" ${setoresMarcados.has(s.id) ? 'checked' : ''}>
+                                    <span>${esc(s.nome)}</span>
+                                </label>
+                            `).join('') || '<span style="color:var(--text-muted)">Nenhum setor cadastrado.</span>'}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="config-section" style="margin-bottom:0.5rem;">
+                <div class="config-section-title">3. Configurações extras</div>
+                <div id="aba-campo-link" class="form-group oculto">
+                    <label class="field-label" for="aba-url">URL externa</label>
+                    <input type="text" id="aba-url" placeholder="https://..." value="${esc(cfg.url_externa || '')}">
+                </div>
+                <div class="form-row">
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label class="field-label" for="aba-ordem">Ordem no menu</label>
+                        <input type="number" id="aba-ordem" min="0" value="${item ? item.ordem : state.abas.length}">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;display:flex;flex-direction:column;gap:0.4rem;justify-content:flex-end;">
+                        <label class="check-item">
+                            <input type="checkbox" id="aba-permite-editar" ${cfg.permite_editar ? 'checked' : ''}>
+                            <span>Quem acessa pode editar</span>
+                        </label>
+                        <label class="check-item">
+                            <input type="checkbox" id="aba-ativa" ${!item || item.ativa ? 'checked' : ''}>
+                            <span>Aba visível no menu</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <p id="form-aba-erro" class="erro"></p>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+                <button type="submit" class="btn btn-primary">${item ? 'Salvar configurações' : 'Criar aba'}</button>
+            </div>
+        </form>
+    `);
+
+    document.querySelectorAll('#aba-cor-swatches .color-swatch').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('#aba-cor-swatches .color-swatch').forEach((b) => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            document.getElementById('aba-cor').value = btn.dataset.cor;
+        });
+    });
+
+    const cbPublica = document.getElementById('aba-publica');
+    const cbDiretoria = document.getElementById('aba-somente-diretoria');
+    const blocoRegras = document.getElementById('aba-regras-detalhe');
+    const selTipo = document.getElementById('aba-tipo');
+    const campoLink = document.getElementById('aba-campo-link');
+
+    function atualizarVisibilidadeRegras() {
+        blocoRegras.classList.toggle('oculto', cbPublica.checked || cbDiretoria.checked);
+    }
+
+    cbPublica.addEventListener('change', () => {
+        if (cbPublica.checked) cbDiretoria.checked = false;
+        atualizarVisibilidadeRegras();
+    });
+    cbDiretoria.addEventListener('change', () => {
+        if (cbDiretoria.checked) cbPublica.checked = false;
+        atualizarVisibilidadeRegras();
+    });
+    selTipo.addEventListener('change', () => {
+        campoLink.classList.toggle('oculto', selTipo.value !== 'LINK');
+    });
+
+    atualizarVisibilidadeRegras();
+    campoLink.classList.toggle('oculto', selTipo.value !== 'LINK');
+
+    document.getElementById('form-aba').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const erroEl = document.getElementById('form-aba-erro');
+        erroEl.textContent = '';
+
+        const publica = cbPublica.checked;
+        const soDiretoria = ehDiretoria && cbDiretoria.checked;
+        const cargos = (publica || soDiretoria)
+            ? []
+            : Array.from(document.querySelectorAll('input[name="aba-cargo"]:checked')).map((el) => el.value);
+        const setores = (publica || soDiretoria)
+            ? []
+            : Array.from(document.querySelectorAll('input[name="aba-setor"]:checked')).map((el) => Number(el.value));
+
+        const configuracoes = {
+            ...cfg,
+            permite_editar: document.getElementById('aba-permite-editar').checked,
+        };
+        if (selTipo.value === 'LINK') {
+            configuracoes.url_externa = document.getElementById('aba-url').value.trim();
+        } else {
+            delete configuracoes.url_externa;
+        }
+
+        const payload = {
+            nome: document.getElementById('aba-nome').value.trim(),
+            descricao: document.getElementById('aba-descricao').value.trim(),
+            cor: document.getElementById('aba-cor').value,
+            tipo: selTipo.value,
+            ordem: Number(document.getElementById('aba-ordem').value) || 0,
+            ativa: document.getElementById('aba-ativa').checked,
+            acesso_publico: publica,
+            somente_cargos_permitidos: soDiretoria,
+            cargos_permitidos: cargos,
+            setores_permitidos: setores,
+            configuracoes,
+        };
+
+        try {
+            const salva = item
+                ? await Api.request(`/api/abas/${item.id}/`, { method: 'PATCH', body: payload })
+                : await Api.request('/api/abas/', { method: 'POST', body: payload });
+            showToast(item ? 'Configurações da aba salvas!' : 'Nova aba criada!', 'success');
+            closeModal();
+            await carregarTudo();
+            mudarView(`custom-${salva.id}`);
+        } catch (err) {
+            erroEl.textContent = err.message;
+        }
+    });
+}
+
+async function excluirAba(id) {
+    const item = state.abas.find((a) => a.id === id);
+    if (!confirm(`Deseja excluir a aba "${item?.nome}"?`)) return;
+    try {
+        await Api.request(`/api/abas/${id}/`, { method: 'DELETE' });
+        showToast('Aba excluída.', 'success');
+        if (state.view === `custom-${id}`) {
+            mudarView('dashboard');
+        }
+        await carregarTudo();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+===== C:\Users\eduar\OneDrive\Área de Trabalho\projects\integra\integra\static\integra\js\views\atividades.js =====
+function renderAtividades() {
+    const setorFiltro = document.getElementById('filtro-ativ-setor').value;
+    const filtradas = state.atividades.filter((a) => {
+        if (!setorFiltro) return true;
+        if (setorFiltro === 'ABERTA') return (a.setores || []).length === 0;
+        return (a.setores || []).includes(Number(setorFiltro));
+    });
+
+    const grid = document.getElementById('grid-atividades');
+    if (filtradas.length === 0) {
+        grid.innerHTML = '<div class="card empty-state">Nenhuma atividade encontrada.</div>';
+        return;
+    }
+
+    grid.innerHTML = filtradas.map((a) => {
+        const setoresHtml = (a.setores || []).length
+            ? a.setores.map(badgeSetor).join('')
+            : '<span class="badge badge-orange">Aberta a todos</span>';
+        const podeEditar = podeEditarAtividade(a);
+
+        return `
+            <div class="entity-card" style="border-top-color:${MEAC_BORDERS[a.id % MEAC_BORDERS.length]}">
+                <div>
+                    <h3>${esc(a.nome)}</h3>
+                    <p>${esc(a.descricao || 'Sem descrição.')}</p>
+                    <div class="entity-meta">${setoresHtml}</div>
+                </div>
+                ${podeEditar ? `
+                <div class="entity-actions">
+                    <button class="btn btn-sm btn-outline" onclick="abrirModalAtividade(${a.id})">Editar</button>
+                    <button class="btn btn-sm btn-danger-outline" onclick="excluirAtividade(${a.id})">Excluir</button>
+                </div>` : ''}
+            </div>`;
+    }).join('');
+}
+
+function abrirModalAtividade(id = null) {
+    const item = id ? state.atividades.find((a) => a.id === id) : null;
+    const ehDiretoria = isDiretoria();
+    const coordIds = new Set(setoresCoordenadosIds());
+    const setoresMarcados = new Set(item ? item.setores : []);
+
+    const aviso = ehDiretoria
+        ? 'Deixe vazio para atividade aberta a todos os setores.'
+        : 'Como coordenador, você pode vincular apenas os setores que coordena.';
+
+    openModal(item ? 'Editar Atividade' : 'Nova Atividade', `
+        <form id="form-atividade">
+            <div class="form-group">
+                <label class="field-label">Nome da atividade *</label>
+                <input type="text" id="ativ-nome" required value="${esc(item?.nome || '')}">
+            </div>
+            <div class="form-group">
+                <label class="field-label">Descrição</label>
+                <textarea id="ativ-descricao">${esc(item?.descricao || '')}</textarea>
+            </div>
+            <div class="form-group">
+                <label class="field-label">Setores vinculados</label>
+                <p style="margin:0 0 0.45rem;font-size:0.82rem;color:var(--text-muted);">${aviso}</p>
+                <div class="check-grid">
+                    ${state.setores.map((s) => {
+                        const permitido = ehDiretoria || coordIds.has(s.id);
+                        return `
+                            <label class="check-item ${permitido ? '' : 'disabled'}">
+                                <input type="checkbox" name="ativ-setor" value="${s.id}" ${setoresMarcados.has(s.id) ? 'checked' : ''} ${permitido ? '' : 'disabled'}>
+                                <span>${esc(s.nome)}</span>
+                            </label>`;
+                    }).join('')}
+                </div>
+            </div>
+            <p id="form-ativ-erro" class="erro"></p>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+                <button type="submit" class="btn btn-primary">${item ? 'Salvar alterações' : 'Criar atividade'}</button>
+            </div>
+        </form>
+    `);
+
+    document.getElementById('form-atividade').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const erroEl = document.getElementById('form-ativ-erro');
+        erroEl.textContent = '';
+
+        const selecionados = Array.from(document.querySelectorAll('input[name="ativ-setor"]:checked')).map((el) => Number(el.value));
+        const setoresMudaram = !item ||
+            selecionados.length !== item.setores.length ||
+            selecionados.some((sid) => !setoresMarcados.has(sid));
+
+        const payload = {
+            nome: document.getElementById('ativ-nome').value.trim(),
+            descricao: document.getElementById('ativ-descricao').value.trim(),
+        };
+        if (ehDiretoria || !item || setoresMudaram) {
+            payload.setores = selecionados;
+        }
+
+        try {
+            if (item) {
+                await Api.request(`/api/atividades/${item.id}/`, { method: 'PATCH', body: payload });
+                showToast('Atividade atualizada!', 'success');
+            } else {
+                await Api.request('/api/atividades/', { method: 'POST', body: payload });
+                showToast('Atividade criada!', 'success');
+            }
+            closeModal();
+            await carregarTudo();
+        } catch (err) {
+            erroEl.textContent = err.message;
+        }
+    });
+}
+
+async function excluirAtividade(id) {
+    const item = state.atividades.find((a) => a.id === id);
+    if (!confirm(`Deseja excluir a atividade "${item?.nome}"?`)) return;
+    try {
+        await Api.request(`/api/atividades/${id}/`, { method: 'DELETE' });
+        showToast('Atividade excluída.', 'success');
+        await carregarTudo();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+===== C:\Users\eduar\OneDrive\Área de Trabalho\projects\integra\integra\static\integra\js\views\dashboard.js =====
+function renderDashboard() {
+    document.getElementById('stat-integrantes').textContent = state.integrantes.length;
+    document.getElementById('stat-setores').textContent = state.setores.length;
+    document.getElementById('stat-atividades').textContent = state.atividades.length;
+    document.getElementById('stat-eventos').textContent = state.eventos.length;
+
+    const hoje = new Date();
+    const mesAtual = hoje.getMonth() + 1;
+    const diaAtual = hoje.getDate();
+
+    const aniv = state.integrantes
+        .filter((i) => i.data_aniversario && Number(i.data_aniversario.split('-')[1]) === mesAtual)
+        .sort((a, b) => Number(a.data_aniversario.split('-')[2]) - Number(b.data_aniversario.split('-')[2]));
+
+    const listaAniv = document.getElementById('lista-aniversariantes');
+    if (aniv.length === 0) {
+        listaAniv.innerHTML = '<div class="empty-state">Nenhum aniversariante neste mês.</div>';
+    } else {
+        listaAniv.innerHTML = `<ul class="list-clean">${aniv.map((i) => {
+            const dia = Number(i.data_aniversario.split('-')[2]);
+            const ehHoje = dia === diaAtual;
+            return `
+                <li>
+                    <div>
+                        <strong>${esc(i.nome)}</strong>
+                        ${ehHoje ? '<span class="badge badge-orange">Hoje!</span>' : ''}
+                    </div>
+                    <span class="badge badge-blue">Dia ${String(dia).padStart(2, '0')}</span>
+                </li>`;
+        }).join('')}</ul>`;
+    }
+
+    const hojeIso = `${hoje.getFullYear()}-${String(mesAtual).padStart(2, '0')}-${String(diaAtual).padStart(2, '0')}`;
+    const proximos = state.eventos
+        .filter((e) => e.data >= hojeIso)
+        .sort((a, b) => `${a.data} ${a.horario}`.localeCompare(`${b.data} ${b.horario}`))
+        .slice(0, 5);
+
+    const listaEv = document.getElementById('lista-proximos-eventos');
+    if (proximos.length === 0) {
+        listaEv.innerHTML = '<div class="empty-state">Nenhum evento futuro agendado.</div>';
+    } else {
+        listaEv.innerHTML = `<ul class="list-clean">${proximos.map((ev) => {
+            const ativ = state.atividades.find((a) => a.id === ev.atividade);
+            return `
+                <li>
+                    <div>
+                        <strong>${esc(ativ ? ativ.nome : `Atividade #${ev.atividade}`)}</strong><br>
+                        <small style="color:var(--text-muted)">${formatarData(ev.data)} às ${formatarHora(ev.horario)}</small>
+                    </div>
+                    <button class="btn btn-sm btn-outline" onclick="abrirModalChamada(${ev.id})">
+                        Chamada (${(ev.presentes || []).length})
+                    </button>
+                </li>`;
+        }).join('')}</ul>`;
+    }
+}
+
+===== C:\Users\eduar\OneDrive\Área de Trabalho\projects\integra\integra\static\integra\js\views\eventos.js =====
+function renderEventos() {
+    const ativFiltro = document.getElementById('filtro-ev-atividade').value;
+    const filtrados = state.eventos.filter((e) => !ativFiltro || e.atividade === Number(ativFiltro));
+
+    const tbody = document.getElementById('tbody-eventos');
+    if (filtrados.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty-state">Nenhum evento encontrado.</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = filtrados.map((ev) => {
+        const ativ = state.atividades.find((a) => a.id === ev.atividade);
+        const setoresAtiv = ativ?.setores || [];
+        const setoresHtml = setoresAtiv.length
+            ? setoresAtiv.map(badgeSetor).join('')
+            : '<span class="badge badge-orange">Geral</span>';
+
+        return `
+            <tr>
+                <td>
+                    <strong>${esc(ativ ? ativ.nome : `Atividade #${ev.atividade}`)}</strong><br>
+                    <div>${setoresHtml}</div>
+                </td>
+                <td>${formatarData(ev.data)}</td>
+                <td>${formatarHora(ev.horario)}</td>
+                <td><span class="badge badge-green">${(ev.presentes || []).length} presente(s)</span></td>
+                <td>
+                    <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+                        <button class="btn btn-sm btn-success" onclick="abrirModalChamada(${ev.id})">Fazer Chamada</button>
+                        <button class="btn btn-sm btn-outline" onclick="abrirModalEvento(${ev.id})">Editar</button>
+                        <button class="btn btn-sm btn-danger-outline" onclick="excluirEvento(${ev.id})">Excluir</button>
+                    </div>
+                </td>
+            </tr>`;
+    }).join('');
+}
+
+function abrirModalEvento(id = null) {
+    const item = id ? state.eventos.find((e) => e.id === id) : null;
+    if (state.atividades.length === 0) {
+        showToast('Cadastre ao menos uma atividade antes de criar um evento.', 'error');
+        return;
+    }
+
+    const opcoesAtiv = state.atividades.map((a) =>
+        `<option value="${a.id}" ${item && item.atividade === a.id ? 'selected' : ''}>${esc(a.nome)}</option>`
+    ).join('');
+
+    openModal(item ? 'Editar Evento' : 'Novo Evento', `
+        <form id="form-evento">
+            <div class="form-group">
+                <label class="field-label">Atividade *</label>
+                <select id="ev-atividade" required>${opcoesAtiv}</select>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="field-label">Data *</label>
+                    <input type="date" id="ev-data" required value="${esc(item?.data || '')}">
+                </div>
+                <div class="form-group">
+                    <label class="field-label">Horário *</label>
+                    <input type="time" id="ev-horario" required value="${esc(item ? formatarHora(item.horario) : '15:00')}">
+                </div>
+            </div>
+            <p id="form-ev-erro" class="erro"></p>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+                <button type="submit" class="btn btn-primary">${item ? 'Salvar alterações' : 'Agendar evento'}</button>
+            </div>
+        </form>
+    `);
+
+    document.getElementById('form-evento').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const erroEl = document.getElementById('form-ev-erro');
+        erroEl.textContent = '';
+
+        const horarioRaw = document.getElementById('ev-horario').value;
+        const payload = {
+            atividade: Number(document.getElementById('ev-atividade').value),
+            data: document.getElementById('ev-data').value,
+            horario: horarioRaw.length === 5 ? `${horarioRaw}:00` : horarioRaw,
+        };
+
+        try {
+            if (item) {
+                await Api.request(`/api/eventos/${item.id}/`, { method: 'PATCH', body: payload });
+                showToast('Evento atualizado!', 'success');
+            } else {
+                await Api.request('/api/eventos/', { method: 'POST', body: { ...payload, presentes: [] } });
+                showToast('Evento agendado! Agora você já pode fazer a chamada.', 'success');
+            }
+            closeModal();
+            await carregarTudo();
+        } catch (err) {
+            erroEl.textContent = err.message;
+        }
+    });
+}
+
+function abrirModalChamada(eventoId) {
+    const evento = state.eventos.find((e) => e.id === eventoId);
+    if (!evento) return;
+
+    const ativ = state.atividades.find((a) => a.id === evento.atividade);
+    const setoresAtiv = ativ?.setores || [];
+    const presentesSet = new Set(evento.presentes || []);
+
+    const elegiveis = setoresAtiv.length === 0
+        ? state.integrantes
+        : state.integrantes.filter((i) => (i.setores || []).some((sid) => setoresAtiv.includes(sid)));
+
+    const nomesSetores = setoresAtiv
+        .map((sid) => state.setores.find((s) => s.id === sid)?.nome)
+        .filter(Boolean)
+        .join(', ');
+
+    const avisoRegra = setoresAtiv.length === 0
+        ? 'Atividade aberta: todos os integrantes da mocidade podem participar.'
+        : `Restrito aos setores da atividade: ${nomesSetores}.`;
+
+    openModal(`Chamada — ${ativ ? ativ.nome : 'Evento'} (${formatarData(evento.data)})`, `
+        <div class="info-box">${esc(avisoRegra)}</div>
+        <div class="toolbar">
+            <input type="text" id="chamada-busca" placeholder="Filtrar integrante pelo nome...">
+            <button type="button" class="btn btn-sm btn-outline" id="btn-marcar-todos">Marcar todos</button>
+            <button type="button" class="btn btn-sm btn-outline" id="btn-desmarcar-todos">Limpar</button>
+        </div>
+        <p style="margin:0 0 0.5rem;font-size:0.88rem;font-weight:700;color:var(--meac-dark);">
+            Selecionados: <span id="chamada-contador">${presentesSet.size}</span> de ${elegiveis.length}
+        </p>
+        <div class="check-grid" id="chamada-lista" style="max-height:290px;"></div>
+        <p id="chamada-erro" class="erro"></p>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+            <button type="button" class="btn btn-success" id="btn-salvar-chamada">Salvar presença</button>
+        </div>
+    `);
+
+    function renderListaChamada() {
+        const termo = document.getElementById('chamada-busca').value.trim().toLowerCase();
+        const visiveis = elegiveis.filter((i) => i.nome.toLowerCase().includes(termo));
+        const box = document.getElementById('chamada-lista');
+
+        if (visiveis.length === 0) {
+            box.innerHTML = '<div class="empty-state" style="grid-column:1/-1">Nenhum integrante elegível encontrado.</div>';
+            return;
+        }
+
+        box.innerHTML = visiveis.map((i) => `
+            <label class="check-item">
+                <input type="checkbox" class="cb-presenca" value="${i.id}" ${presentesSet.has(i.id) ? 'checked' : ''}>
+                <span>${esc(i.nome)}</span>
+            </label>
+        `).join('');
+
+        box.querySelectorAll('.cb-presenca').forEach((cb) => {
+            cb.addEventListener('change', () => {
+                const iid = Number(cb.value);
+                if (cb.checked) presentesSet.add(iid);
+                else presentesSet.delete(iid);
+                document.getElementById('chamada-contador').textContent = presentesSet.size;
+            });
+        });
+    }
+
+    document.getElementById('chamada-busca').addEventListener('input', renderListaChamada);
+    document.getElementById('btn-marcar-todos').addEventListener('click', () => {
+        elegiveis.forEach((i) => presentesSet.add(i.id));
+        document.getElementById('chamada-contador').textContent = presentesSet.size;
+        renderListaChamada();
+    });
+    document.getElementById('btn-desmarcar-todos').addEventListener('click', () => {
+        presentesSet.clear();
+        document.getElementById('chamada-contador').textContent = 0;
+        renderListaChamada();
+    });
+
+    document.getElementById('btn-salvar-chamada').addEventListener('click', async () => {
+        const erroEl = document.getElementById('chamada-erro');
+        erroEl.textContent = '';
+        try {
+            await Api.request(`/api/eventos/${evento.id}/`, {
+                method: 'PATCH',
+                body: { presentes: Array.from(presentesSet) },
+            });
+            showToast('Chamada salva com sucesso!', 'success');
+            closeModal();
+            await carregarTudo();
+        } catch (err) {
+            erroEl.textContent = err.message;
+        }
+    });
+
+    renderListaChamada();
+}
+
+async function excluirEvento(id) {
+    if (!confirm('Deseja excluir este evento e sua lista de presença?')) return;
+    try {
+        await Api.request(`/api/eventos/${id}/`, { method: 'DELETE' });
+        showToast('Evento excluído.', 'success');
+        await carregarTudo();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+===== C:\Users\eduar\OneDrive\Área de Trabalho\projects\integra\integra\static\integra\js\views\integrantes.js =====
+function renderIntegrantes() {
+    const busca = document.getElementById('filtro-int-busca').value.trim().toLowerCase();
+    const setorFiltro = document.getElementById('filtro-int-setor').value;
+
+    const filtrados = state.integrantes.filter((i) => {
+        const matchBusca = !busca ||
+            (i.nome || '').toLowerCase().includes(busca) ||
+            (i.email || '').toLowerCase().includes(busca) ||
+            (i.celular || '').toLowerCase().includes(busca);
+        const matchSetor = !setorFiltro || (i.setores || []).includes(Number(setorFiltro));
+        return matchBusca && matchSetor;
+    });
+
+    const tbody = document.getElementById('tbody-integrantes');
+    if (filtrados.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Nenhum integrante encontrado.</td></tr>';
+        return;
+    }
+
+    const ehDiretoria = isDiretoria();
+
+    tbody.innerHTML = filtrados.map((i) => {
+        const anjo = state.integrantes.find((a) => a.id === i.anjo);
+        const vinculos = i.vinculos_setor || [];
+        const setoresHtml = vinculos.length
+            ? vinculos.map(badgeVinculo).join('')
+            : ((i.setores || []).length ? i.setores.map(badgeSetor).join('') : '<span class="badge badge-gray">Sem setor</span>');
+        const userTag = i.usuario_username
+            ? ` <span class="badge badge-gray">@${esc(i.usuario_username)}</span>`
+            : '';
+
+        return `
+            <tr>
+                <td>
+                    <strong>${esc(i.nome)}</strong>${userTag}<br>
+                    <small style="color:var(--text-muted)">${esc(i.email || 'Sem e-mail')}</small>
+                </td>
+                <td>${esc(i.celular || '-')}</td>
+                <td>${formatarData(i.data_aniversario)}</td>
+                <td>${anjo ? `<span class="badge badge-purple">${esc(anjo.nome)}</span>` : '-'}</td>
+                <td>${setoresHtml}</td>
+                <td>
+                    <div style="display:flex;gap:0.4rem;">
+                        <button class="btn btn-sm btn-outline" onclick="abrirModalIntegrante(${i.id})">Editar</button>
+                        ${ehDiretoria ? `<button class="btn btn-sm btn-danger-outline" onclick="excluirIntegrante(${i.id})">Excluir</button>` : ''}
+                    </div>
+                </td>
+            </tr>`;
+    }).join('');
+}
+
+function abrirModalIntegrante(id = null) {
+    const item = id ? state.integrantes.find((i) => i.id === id) : null;
+    const ehDiretoria = isDiretoria();
+
+    const vinculosMap = new Map();
+    if (item?.vinculos_setor?.length) {
+        item.vinculos_setor.forEach((v) => vinculosMap.set(v.setor, v.cargo));
+    } else if (item?.setores?.length) {
+        item.setores.forEach((sid) => vinculosMap.set(sid, 'TRABALHADOR'));
+    }
+
+    const atividadesMarcadas = new Set(item ? item.atividades : []);
+
+    const opcoesAnjo = '<option value="">Nenhum</option>' + state.integrantes
+        .filter((i) => !item || i.id !== item.id)
+        .map((i) => `<option value="${i.id}" ${item && item.anjo === i.id ? 'selected' : ''}>${esc(i.nome)}</option>`)
+        .join('');
+
+    const blocoSetoresHtml = ehDiretoria
+        ? `
+            <div class="vinculo-list" id="int-vinculos-list">
+                ${state.setores.map((s) => {
+                    const ativo = vinculosMap.has(s.id);
+                    const cargo = vinculosMap.get(s.id) || 'TRABALHADOR';
+                    const tagDir = s.is_diretoria ? ' <span class="badge badge-red">Admin</span>' : '';
+                    return `
+                        <div class="vinculo-row">
+                            <label>
+                                <input type="checkbox" class="cb-vinculo-setor" value="${s.id}" ${ativo ? 'checked' : ''}>
+                                <span>${esc(s.nome)}${tagDir}</span>
+                            </label>
+                            <select class="cargo-select" data-setor="${s.id}" ${ativo ? '' : 'disabled'}>
+                                <option value="TRABALHADOR" ${cargo === 'TRABALHADOR' ? 'selected' : ''}>Trabalhador</option>
+                                <option value="COORDENADOR" ${cargo === 'COORDENADOR' ? 'selected' : ''}>Coordenador</option>
+                            </select>
+                        </div>`;
+                }).join('') || '<span style="color:var(--text-muted)">Cadastre setores primeiro.</span>'}
+            </div>`
+        : `
+            <div style="padding:0.5rem 0;">
+                ${(item?.vinculos_setor || []).map(badgeVinculo).join('') || '<span class="badge badge-gray">Sem setor</span>'}
+                <div style="margin-top:0.35rem;font-size:0.82rem;color:var(--text-muted);">
+                    Apenas a Diretoria pode alterar setores e cargos.
+                </div>
+            </div>`;
+
+    const html = `
+        <form id="form-integrante">
+            <div class="form-group">
+                <label class="field-label">Nome completo *</label>
+                <input type="text" id="int-nome" required value="${esc(item?.nome || '')}">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="field-label">Data de aniversário *</label>
+                    <input type="date" id="int-aniversario" required value="${esc(item?.data_aniversario || '')}">
+                </div>
+                <div class="form-group">
+                    <label class="field-label">Celular</label>
+                    <input type="text" id="int-celular" placeholder="(62) 99999-0000" value="${esc(item?.celular || '')}">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="field-label">E-mail</label>
+                    <input type="email" id="int-email" value="${esc(item?.email || '')}">
+                </div>
+                <div class="form-group">
+                    <label class="field-label">Anjo (acolhimento)</label>
+                    <select id="int-anjo">${opcoesAnjo}</select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="field-label">Setores &amp; Cargos</label>
+                ${blocoSetoresHtml}
+            </div>
+            <div class="form-group">
+                <label class="field-label">Atividades (disponíveis conforme os setores vinculados)</label>
+                <div class="check-grid" id="int-atividades-grid"></div>
+            </div>
+            <p id="form-int-erro" class="erro"></p>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+                <button type="submit" class="btn btn-primary">${item ? 'Salvar alterações' : 'Cadastrar integrante'}</button>
+            </div>
+        </form>
+    `;
+
+    openModal(item ? 'Editar Integrante' : 'Novo Integrante', html);
+
+    function atualizarAtividadesCompativeis() {
+        const setoresAtuais = new Set(vinculosMap.keys());
+        const grid = document.getElementById('int-atividades-grid');
+        if (state.atividades.length === 0) {
+            grid.innerHTML = '<span style="color:var(--text-muted)">Nenhuma atividade cadastrada.</span>';
+            return;
+        }
+
+        grid.innerHTML = state.atividades.map((a) => {
+            const compativel = (a.setores || []).some((sid) => setoresAtuais.has(sid));
+            const checked = compativel && atividadesMarcadas.has(a.id);
+            return `
+                <label class="check-item ${compativel ? '' : 'disabled'}" title="${compativel ? '' : 'Marque um setor desta atividade para habilitar'}">
+                    <input type="checkbox" name="int-atividade" value="${a.id}" ${checked ? 'checked' : ''} ${compativel ? '' : 'disabled'}>
+                    <span>${esc(a.nome)}</span>
+                </label>`;
+        }).join('');
+
+        grid.querySelectorAll('input[name="int-atividade"]').forEach((cb) => {
+            cb.addEventListener('change', () => {
+                const aid = Number(cb.value);
+                if (cb.checked) atividadesMarcadas.add(aid);
+                else atividadesMarcadas.delete(aid);
+            });
+        });
+    }
+
+    if (ehDiretoria) {
+        document.querySelectorAll('.cb-vinculo-setor').forEach((cb) => {
+            const sid = Number(cb.value);
+            const selCargo = document.querySelector(`.cargo-select[data-setor="${sid}"]`);
+
+            cb.addEventListener('change', () => {
+                if (cb.checked) {
+                    vinculosMap.set(sid, selCargo.value);
+                    selCargo.disabled = false;
+                } else {
+                    vinculosMap.delete(sid);
+                    selCargo.disabled = true;
+                }
+                atualizarAtividadesCompativeis();
+            });
+
+            selCargo.addEventListener('change', () => {
+                if (cb.checked) {
+                    vinculosMap.set(sid, selCargo.value);
+                }
+            });
+        });
+    }
+
+    atualizarAtividadesCompativeis();
+
+    document.getElementById('form-integrante').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const erroEl = document.getElementById('form-int-erro');
+        erroEl.textContent = '';
+
+        const payload = {
+            nome: document.getElementById('int-nome').value.trim(),
+            data_aniversario: document.getElementById('int-aniversario').value,
+            celular: document.getElementById('int-celular').value.trim() || null,
+            email: document.getElementById('int-email').value.trim() || null,
+            anjo: document.getElementById('int-anjo').value ? Number(document.getElementById('int-anjo').value) : null,
+            atividades: Array.from(document.querySelectorAll('input[name="int-atividade"]:checked')).map((el) => Number(el.value)),
+        };
+
+        if (ehDiretoria) {
+            payload.vinculos = Array.from(vinculosMap.entries()).map(([setor, cargo]) => ({ setor, cargo }));
+        }
+
+        try {
+            if (item) {
+                await Api.request(`/api/integrantes/${item.id}/`, { method: 'PATCH', body: payload });
+                showToast('Integrante atualizado com sucesso!', 'success');
+            } else {
+                await Api.request('/api/integrantes/', { method: 'POST', body: payload });
+                showToast('Integrante cadastrado com sucesso!', 'success');
+            }
+            closeModal();
+            await carregarTudo();
+        } catch (err) {
+            erroEl.textContent = err.message;
+        }
+    });
+}
+
+async function excluirIntegrante(id) {
+    const item = state.integrantes.find((i) => i.id === id);
+    if (!confirm(`Deseja realmente excluir "${item?.nome}"?`)) return;
+    try {
+        await Api.request(`/api/integrantes/${id}/`, { method: 'DELETE' });
+        showToast('Integrante excluído.', 'success');
+        await carregarTudo();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+===== C:\Users\eduar\OneDrive\Área de Trabalho\projects\integra\integra\static\integra\js\views\setores.js =====
+function renderSetores() {
+    const grid = document.getElementById('grid-setores');
+    if (state.setores.length === 0) {
+        grid.innerHTML = '<div class="card empty-state">Nenhum setor cadastrado.</div>';
+        return;
+    }
+
+    const ehDiretoria = isDiretoria();
+
+    grid.innerHTML = state.setores.map((s) => {
+        const qtdMembros = state.integrantes.filter((i) => (i.setores || []).includes(s.id)).length;
+        const qtdCoords = state.integrantes.filter((i) =>
+            (i.vinculos_setor || []).some((v) => v.setor === s.id && v.cargo === 'COORDENADOR')
+        ).length;
+        const qtdAtiv = state.atividades.filter((a) => (a.setores || []).includes(s.id)).length;
+        const cor = MEAC_BORDERS[s.id % MEAC_BORDERS.length];
+        const tagDir = s.is_diretoria ? ' <span class="badge badge-red">Diretoria / Admin</span>' : '';
+
+        return `
+            <div class="entity-card" style="border-top-color:${cor}">
+                <div>
+                    <h3>${esc(s.nome)}${tagDir}</h3>
+                    <p>${esc(s.descricao || 'Sem descrição cadastrada.')}</p>
+                    <div class="entity-meta">
+                        <span class="badge badge-blue">${qtdMembros} integrante(s)</span>
+                        <span class="badge badge-purple">${qtdCoords} coord.</span>
+                        <span class="badge badge-green">${qtdAtiv} atividade(s)</span>
+                    </div>
+                </div>
+                ${ehDiretoria ? `
+                <div class="entity-actions">
+                    <button class="btn btn-sm btn-outline" onclick="abrirModalSetor(${s.id})">Editar</button>
+                    <button class="btn btn-sm btn-danger-outline" onclick="excluirSetor(${s.id})">Excluir</button>
+                </div>` : ''}
+            </div>`;
+    }).join('');
+}
+
+function abrirModalSetor(id = null) {
+    const item = id ? state.setores.find((s) => s.id === id) : null;
+    openModal(item ? 'Editar Setor' : 'Novo Setor', `
+        <form id="form-setor">
+            <div class="form-group">
+                <label class="field-label">Nome do setor *</label>
+                <input type="text" id="set-nome" required value="${esc(item?.nome || '')}">
+            </div>
+            <div class="form-group">
+                <label class="field-label">Descrição</label>
+                <textarea id="set-descricao">${esc(item?.descricao || '')}</textarea>
+            </div>
+            <div class="form-group">
+                <label class="check-item">
+                    <input type="checkbox" id="set-diretoria" ${item?.is_diretoria ? 'checked' : ''}>
+                    <span>Setor de Diretoria (membros têm acesso administrativo a todo o sistema)</span>
+                </label>
+            </div>
+            <p id="form-set-erro" class="erro"></p>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+                <button type="submit" class="btn btn-primary">${item ? 'Salvar alterações' : 'Criar setor'}</button>
+            </div>
+        </form>
+    `);
+
+    document.getElementById('form-setor').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const erroEl = document.getElementById('form-set-erro');
+        erroEl.textContent = '';
+
+        const payload = {
+            nome: document.getElementById('set-nome').value.trim(),
+            descricao: document.getElementById('set-descricao').value.trim(),
+            is_diretoria: document.getElementById('set-diretoria').checked,
+        };
+
+        try {
+            if (item) {
+                await Api.request(`/api/setores/${item.id}/`, { method: 'PATCH', body: payload });
+                showToast('Setor atualizado!', 'success');
+            } else {
+                await Api.request('/api/setores/', { method: 'POST', body: payload });
+                showToast('Setor criado!', 'success');
+            }
+            closeModal();
+            await carregarTudo();
+        } catch (err) {
+            erroEl.textContent = err.message;
+        }
+    });
+}
+
+async function excluirSetor(id) {
+    const item = state.setores.find((s) => s.id === id);
+    if (!confirm(`Deseja excluir o setor "${item?.nome}"?`)) return;
+    try {
+        await Api.request(`/api/setores/${id}/`, { method: 'DELETE' });
+        showToast('Setor excluído.', 'success');
+        await carregarTudo();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+===== C:\Users\eduar\OneDrive\Área de Trabalho\projects\integra\integra\static\integra\js\views\usuarios.js =====
+function renderUsuarios() {
+    const busca = document.getElementById('filtro-usr-busca').value.trim().toLowerCase();
+    const filtrados = state.usuarios.filter((u) =>
+        !busca ||
+        (u.username || '').toLowerCase().includes(busca) ||
+        (u.email || '').toLowerCase().includes(busca) ||
+        (u.integrante_nome || '').toLowerCase().includes(busca)
+    );
+
+    const tbody = document.getElementById('tbody-usuarios');
+    if (filtrados.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty-state">Nenhum usuário encontrado.</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = filtrados.map((u) => {
+        const integrante = state.integrantes.find((i) => i.id === u.integrante_id);
+        const badges = [];
+        if (u.is_superuser) badges.push('<span class="badge badge-red">Superusuário</span>');
+        (integrante?.vinculos_setor || []).forEach((v) => badges.push(badgeVinculo(v)));
+
+        const statusBadge = u.is_active
+            ? '<span class="badge badge-green">Ativo</span>'
+            : '<span class="badge badge-gray">Inativo</span>';
+        const ehProprio = u.id === state.me?.id;
+
+        return `
+            <tr>
+                <td>
+                    <strong>${esc(u.username)}</strong>${ehProprio ? ' <span class="badge badge-blue">Você</span>' : ''}<br>
+                    <small style="color:var(--text-muted)">${esc(u.email || 'Sem e-mail')}</small>
+                </td>
+                <td>${u.integrante_nome ? esc(u.integrante_nome) : '<span style="color:var(--text-muted)">Sem vínculo</span>'}</td>
+                <td>${badges.join('') || '<span class="badge badge-gray">Sem setor/cargo</span>'}</td>
+                <td>${statusBadge}</td>
+                <td>
+                    <div style="display:flex;gap:0.4rem;">
+                        <button class="btn btn-sm btn-outline" onclick="abrirModalUsuario(${u.id})">Editar</button>
+                        ${ehProprio ? '' : `<button class="btn btn-sm btn-danger-outline" onclick="excluirUsuario(${u.id})">Excluir</button>`}
+                    </div>
+                </td>
+            </tr>`;
+    }).join('');
+}
+
+function abrirModalUsuario(id = null) {
+    const item = id ? state.usuarios.find((u) => u.id === id) : null;
+    const ehProprio = Boolean(item && item.id === state.me?.id);
+
+    const disponiveis = state.integrantes.filter((i) => !i.usuario || (item && i.usuario === item.id));
+    const opcoesIntegrante = '<option value="">Nenhum (sem vínculo)</option>' +
+        disponiveis.map((i) => `
+            <option value="${i.id}" ${item && item.integrante_id === i.id ? 'selected' : ''}>
+                ${esc(i.nome)}
+            </option>`).join('');
+
+    openModal(item ? `Editar Usuário — ${item.username}` : 'Novo Usuário', `
+        <form id="form-usuario">
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="field-label" for="usr-username">Nome de usuário (login) *</label>
+                    <input type="text" id="usr-username" required value="${esc(item?.username || '')}">
+                </div>
+                <div class="form-group">
+                    <label class="field-label" for="usr-email">E-mail</label>
+                    <input type="email" id="usr-email" value="${esc(item?.email || '')}">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="field-label" for="usr-password">
+                        ${item ? 'Nova senha (opcional)' : 'Senha (mín. 6 caracteres) *'}
+                    </label>
+                    <input type="password" id="usr-password" minlength="6" ${item ? '' : 'required'} placeholder="${item ? 'Deixe vazio para manter' : 'Digite a senha'}">
+                </div>
+                <div class="form-group">
+                    <label class="field-label" for="usr-integrante">Integrante vinculado (1:1)</label>
+                    <select id="usr-integrante">${opcoesIntegrante}</select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="check-item ${ehProprio ? 'disabled' : ''}">
+                    <input type="checkbox" id="usr-active" ${!item || item.is_active ? 'checked' : ''} ${ehProprio ? 'disabled' : ''}>
+                    <span>Usuário ativo (pode fazer login no sistema)</span>
+                </label>
+            </div>
+            <p id="form-usr-erro" class="erro"></p>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+                <button type="submit" class="btn btn-primary">${item ? 'Salvar alterações' : 'Criar usuário'}</button>
+            </div>
+        </form>
+    `);
+
+    document.getElementById('form-usuario').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const erroEl = document.getElementById('form-usr-erro');
+        erroEl.textContent = '';
+
+        const senha = document.getElementById('usr-password').value;
+        const intVal = document.getElementById('usr-integrante').value;
+        const payload = {
+            username: document.getElementById('usr-username').value.trim(),
+            email: document.getElementById('usr-email').value.trim(),
+            integrante_id: intVal ? Number(intVal) : null,
+            is_active: ehProprio ? true : document.getElementById('usr-active').checked,
+        };
+        if (senha) payload.password = senha;
+
+        try {
+            if (item) {
+                await Api.request(`/api/usuarios/${item.id}/`, { method: 'PATCH', body: payload });
+                showToast('Usuário atualizado!', 'success');
+            } else {
+                await Api.request('/api/usuarios/', { method: 'POST', body: payload });
+                showToast('Usuário criado!', 'success');
+            }
+            closeModal();
+            await carregarTudo();
+        } catch (err) {
+            erroEl.textContent = err.message;
+        }
+    });
+}
+
+async function excluirUsuario(id) {
+    const item = state.usuarios.find((u) => u.id === id);
+    if (!confirm(`Deseja excluir o usuário "${item?.username}"? O integrante vinculado NÃO será apagado.`)) return;
+    try {
+        await Api.request(`/api/usuarios/${id}/`, { method: 'DELETE' });
+        showToast('Usuário excluído.', 'success');
+        await carregarTudo();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+===== C:\Users\eduar\OneDrive\Área de Trabalho\projects\integra\integra\static\integra\js\api.js =====
+const TOKEN_ACCESS_KEY = 'integra_access_token';
+const TOKEN_REFRESH_KEY = 'integra_refresh_token';
+
+const Api = {
+    onUnauthorized: () => {},
+
+    getAccessToken() {
+        return localStorage.getItem(TOKEN_ACCESS_KEY);
+    },
+
+    isAuthenticated() {
+        return Boolean(this.getAccessToken());
+    },
+
+    setTokens(access, refresh) {
+        if (access) localStorage.setItem(TOKEN_ACCESS_KEY, access);
+        if (refresh) localStorage.setItem(TOKEN_REFRESH_KEY, refresh);
+    },
+
+    clearTokens() {
+        localStorage.removeItem(TOKEN_ACCESS_KEY);
+        localStorage.removeItem(TOKEN_REFRESH_KEY);
+    },
+
+    getOrgSlug() {
+        if (window.INTEGRA_ORG_SLUG) return window.INTEGRA_ORG_SLUG;
+        const match = window.location.pathname.match(/^\/app\/([^/]+)\/?/);
+        return match ? decodeURIComponent(match[1]) : null;
+    },
+
+    orgUrl(path) {
+        const clean = path.startsWith('/') ? path : `/${path}`;
+        const slug = this.getOrgSlug();
+        if (!slug) {
+            throw new Error('Organização ativa não identificada na URL.');
+        }
+        return `/api/org/${encodeURIComponent(slug)}${clean}`;
+    },
+
+    resolvePath(path) {
+        if (typeof path !== 'string') return path;
+        if (
+            /^https?:\/\//i.test(path) ||
+            path.startsWith('/api/org/') ||
+            path.startsWith('/api/plataforma/') ||
+            path.startsWith('/api/token/')
+        ) {
+            return path;
+        }
+        const slug = this.getOrgSlug();
+        if (
+            slug &&
+            /^\/api\/(setores|atividades|integrantes|eventos|abas|cargos|usuarios|config|me)(\/|\?|$)/.test(path)
+        ) {
+            return `/api/org/${encodeURIComponent(slug)}${path.slice(4)}`;
+        }
+        return path;
+    },
+
+    async login(username, password) {
+        const resp = await fetch('/api/token/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password }),
+        });
+
+        if (!resp.ok) {
+            throw new Error('Usuário ou senha inválidos.');
+        }
+
+        const data = await resp.json();
+        this.setTokens(data.access, data.refresh);
+        return data;
+    },
+
+    async tryRefresh() {
+        const refresh = localStorage.getItem(TOKEN_REFRESH_KEY);
+        if (!refresh) return false;
+
+        const resp = await fetch('/api/token/refresh/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ refresh }),
+        });
+
+        if (!resp.ok) return false;
+
+        const data = await resp.json();
+        this.setTokens(data.access, data.refresh || refresh);
+        return true;
+    },
+
+    formatError(data, fallbackStatus) {
+        if (!data) return `Erro na requisição (${fallbackStatus}).`;
+        if (typeof data === 'string') return data;
+        if (data.detail) return data.detail;
+
+        return Object.entries(data)
+            .map(([campo, msg]) => {
+                const texto = Array.isArray(msg) ? msg.join(' ') : String(msg);
+                return campo === 'non_field_errors' ? texto : `${campo}: ${texto}`;
+            })
+            .join(' | ');
+    },
+
+    async requestPublic(path, options = {}) {
+        const headers = { ...(options.headers || {}) };
+        const fetchOpts = { ...options, headers };
+        if (
+            options.body &&
+            typeof options.body !== 'string' &&
+            !(options.body instanceof FormData)
+        ) {
+            headers['Content-Type'] = 'application/json';
+            fetchOpts.body = JSON.stringify(options.body);
+        }
+
+        const resp = await fetch(this.resolvePath(path), fetchOpts);
+        if (resp.status === 204) return null;
+
+        const data = await resp.json().catch(() => null);
+        if (!resp.ok) {
+            throw new Error(this.formatError(data, resp.status));
+        }
+        return data;
+    },
+
+    async request(path, options = {}, _retried = false) {
+        const headers = { ...(options.headers || {}) };
+        const token = this.getAccessToken();
+        if (token) headers['Authorization'] = `Bearer ${token}`;
+
+        const fetchOpts = { ...options, headers };
+        if (
+            options.body &&
+            typeof options.body !== 'string' &&
+            !(options.body instanceof FormData)
+        ) {
+            headers['Content-Type'] = 'application/json';
+            fetchOpts.body = JSON.stringify(options.body);
+        }
+
+        const resp = await fetch(this.resolvePath(path), fetchOpts);
+
+        if (resp.status === 401 && !_retried) {
+            const refreshed = await this.tryRefresh();
+            if (refreshed) {
+                return this.request(path, options, true);
+            }
+            this.clearTokens();
+            this.onUnauthorized();
+            throw new Error('Sessão expirada. Faça login novamente.');
+        }
+
+        if (resp.status === 204) return null;
+
+        const data = await resp.json().catch(() => null);
+        if (!resp.ok) {
+            throw new Error(this.formatError(data, resp.status));
+        }
+
+        return data;
+    },
+
+    async fetchAll(path, { auth = true } = {}) {
+        let items = [];
+        let nextUrl = path;
+
+        while (nextUrl) {
+            const data = auth
+                ? await this.request(nextUrl)
+                : await this.requestPublic(nextUrl);
+
+            if (Array.isArray(data)) {
+                items = items.concat(data);
+                nextUrl = null;
+            } else {
+                items = items.concat(data.results || []);
+                if (data.next) {
+                    const parsed = new URL(data.next, window.location.origin);
+                    nextUrl = parsed.pathname + parsed.search;
+                } else {
+                    nextUrl = null;
+                }
+            }
+        }
+        return items;
+    },
+};
+
+===== C:\Users\eduar\OneDrive\Área de Trabalho\projects\integra\integra\static\integra\js\app.js =====
+function atualizarSessao() {
+    const logado = Api.isAuthenticated();
+    document.getElementById('login-screen').classList.toggle('oculto', logado);
+    document.getElementById('app-shell').classList.toggle('oculto', !logado);
+
+    if (logado) {
+        carregarTudo();
+    }
+}
+
+function aplicarPermissoesUI() {
+    const diretoria = isDiretoria();
+    const coordenador = isCoordenador();
+
+    document.getElementById('nav-usuarios').classList.toggle('oculto', !diretoria);
+    document.getElementById('btn-nova-aba').classList.toggle('oculto', !podeGerenciarAbas());
+    document.getElementById('btn-novo-setor').classList.toggle('oculto', !diretoria);
+    document.getElementById('btn-nova-atividade').classList.toggle('oculto', !(diretoria || coordenador));
+
+    const userInfo = document.getElementById('sidebar-user-info');
+    if (state.me) {
+        const papel = diretoria ? 'Diretoria' : (coordenador ? 'Coordenador' : 'Trabalhador');
+        const nome = state.me.integrante_nome || state.me.username;
+        userInfo.innerHTML = `<strong>${esc(nome)}</strong><br>${papel}`;
+    } else {
+        userInfo.innerHTML = '';
+    }
+}
+
+function mudarView(viewName) {
+    if (viewName === 'usuarios' && !isDiretoria()) {
+        viewName = 'dashboard';
+    }
+    state.view = viewName;
+
+    if (viewName.startsWith('custom-')) {
+        const abaId = Number(viewName.replace('custom-', ''));
+        const aba = state.abas.find((a) => a.id === abaId);
+        document.getElementById('topbar-title').textContent = aba ? aba.nome : 'Aba';
+    } else {
+        document.getElementById('topbar-title').textContent = TITLES[viewName] || 'Integra';
+    }
+
+    document.querySelectorAll('.nav-item').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.view === viewName);
+    });
+    document.querySelectorAll('.view-section').forEach((sec) => {
+        const alvo = viewName.startsWith('custom-') ? 'view-custom' : `view-${viewName}`;
+        sec.classList.toggle('oculto', sec.id !== alvo);
+    });
+
+    fecharMenuMobile();
+    renderViewAtual();
+}
+
+function fecharMenuMobile() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebar-overlay').classList.add('oculto');
+}
+
+async function carregarTudo() {
+    try {
+        const [me, setores, atividades, integrantes, eventos, abas] = await Promise.all([
+            Api.request('/api/me/'),
+            Api.fetchAll('/api/setores/'),
+            Api.fetchAll('/api/atividades/'),
+            Api.fetchAll('/api/integrantes/'),
+            Api.fetchAll('/api/eventos/'),
+            Api.fetchAll('/api/abas/'),
+        ]);
+
+        state.me = me;
+        state.setores = setores.sort((a, b) => a.nome.localeCompare(b.nome));
+        state.atividades = atividades.sort((a, b) => a.nome.localeCompare(b.nome));
+        state.integrantes = integrantes.sort((a, b) => a.nome.localeCompare(b.nome));
+        state.eventos = eventos.sort((a, b) => `${b.data} ${b.horario}`.localeCompare(`${a.data} ${a.horario}`));
+        state.abas = abas.sort((a, b) => (a.ordem - b.ordem) || (a.id - b.id));
+
+        state.usuarios = me.is_diretoria
+            ? (await Api.fetchAll('/api/usuarios/')).sort((a, b) => a.username.localeCompare(b.username))
+            : [];
+
+        aplicarPermissoesUI();
+        preencherFiltrosSelect();
+        renderSidebarAbas();
+        renderViewAtual();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+function preencherFiltrosSelect() {
+    const optsSetores = '<option value="">Todos os setores</option>' +
+        state.setores.map((s) => `<option value="${s.id}">${esc(s.nome)}</option>`).join('');
+
+    const selIntSetor = document.getElementById('filtro-int-setor');
+    const valInt = selIntSetor.value;
+    selIntSetor.innerHTML = optsSetores;
+    selIntSetor.value = valInt;
+
+    const selAtivSetor = document.getElementById('filtro-ativ-setor');
+    const valAtiv = selAtivSetor.value;
+    selAtivSetor.innerHTML = optsSetores + '<option value="ABERTA">Abertas a todos (sem setor)</option>';
+    selAtivSetor.value = valAtiv;
+
+    const selEvAtiv = document.getElementById('filtro-ev-atividade');
+    const valEv = selEvAtiv.value;
+    selEvAtiv.innerHTML = '<option value="">Todas as atividades</option>' +
+        state.atividades.map((a) => `<option value="${a.id}">${esc(a.nome)}</option>`).join('');
+    selEvAtiv.value = valEv;
+}
+
+function renderViewAtual() {
+    if (state.view === 'dashboard') renderDashboard();
+    else if (state.view === 'integrantes') renderIntegrantes();
+    else if (state.view === 'setores') renderSetores();
+    else if (state.view === 'atividades') renderAtividades();
+    else if (state.view === 'eventos') renderEventos();
+    else if (state.view === 'usuarios') renderUsuarios();
+    else if (state.view.startsWith('custom-')) {
+        renderAbaPersonalizada(Number(state.view.replace('custom-', '')));
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    Api.onUnauthorized = () => {
+        showToast('Sua sessão expirou. Entre novamente.', 'info');
+        atualizarSessao();
+    };
+
+    document.getElementById('busca-abas-sidebar').addEventListener('input', (e) => {
+        state.abaBusca = e.target.value;
+        renderSidebarAbas();
+    });
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const erro = document.getElementById('login-error');
+        erro.textContent = '';
+
+        try {
+            await Api.login(
+                document.getElementById('login-username').value.trim(),
+                document.getElementById('login-password').value
+            );
+            document.getElementById('login-password').value = '';
+            atualizarSessao();
+            showToast('Bem-vindo ao Integra!', 'success');
+        } catch (err) {
+            erro.textContent = err.message;
+        }
+    });
+
+    document.getElementById('btn-logout').addEventListener('click', () => {
+        Api.clearTokens();
+        state.me = null;
+        state.abaBusca = '';
+        state.abas = [];
+        state.usuarios = [];
+        document.getElementById('busca-abas-sidebar').value = '';
+        mudarView('dashboard');
+        atualizarSessao();
+    });
+
+    document.getElementById('btn-refresh-all').addEventListener('click', async () => {
+        await carregarTudo();
+        showToast('Dados atualizados.', 'info');
+    });
+
+    document.querySelectorAll('.nav-item').forEach((btn) => {
+        btn.addEventListener('click', () => mudarView(btn.dataset.view));
+    });
+
+    document.getElementById('btn-menu-mobile').addEventListener('click', () => {
+        document.getElementById('sidebar').classList.toggle('open');
+        document.getElementById('sidebar-overlay').classList.toggle('oculto');
+    });
+    document.getElementById('sidebar-overlay').addEventListener('click', fecharMenuMobile);
+
+    document.getElementById('btn-modal-close').addEventListener('click', closeModal);
+    document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'modal-backdrop') closeModal();
+    });
+
+    document.getElementById('filtro-int-busca').addEventListener('input', renderIntegrantes);
+    document.getElementById('filtro-int-setor').addEventListener('change', renderIntegrantes);
+    document.getElementById('filtro-ativ-setor').addEventListener('change', renderAtividades);
+    document.getElementById('filtro-ev-atividade').addEventListener('change', renderEventos);
+    document.getElementById('filtro-usr-busca').addEventListener('input', renderUsuarios);
+
+    document.getElementById('btn-novo-integrante').addEventListener('click', () => abrirModalIntegrante());
+    document.getElementById('btn-novo-setor').addEventListener('click', () => abrirModalSetor());
+    document.getElementById('btn-nova-atividade').addEventListener('click', () => abrirModalAtividade());
+    document.getElementById('btn-novo-evento').addEventListener('click', () => abrirModalEvento());
+    document.getElementById('btn-novo-usuario').addEventListener('click', () => abrirModalUsuario());
+    document.getElementById('btn-nova-aba').addEventListener('click', () => abrirModalNovaAba());
+
+    atualizarSessao();
+});
+
+===== C:\Users\eduar\OneDrive\Área de Trabalho\projects\integra\integra\static\integra\js\landing.js =====
+(() => {
+    const HEX_RE = /^#[0-9A-Fa-f]{6}$/;
+    let plataformaCfg = null;
+
+    const esc = (v) => String(v ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
+    const safeHex = (cor, fallback) => (HEX_RE.test(String(cor || '')) ? cor : fallback);
+
+    const safeUrl = (url) => {
+        if (!url) return '';
+        const s = String(url).trim();
+        return (s.startsWith('/') || /^https?:\/\//i.test(s)) ? s : '';
+    };
+
+    const iniciais = (nome) => {
+        const partes = String(nome || 'I').trim().split(/\s+/).filter(Boolean);
+        if (!partes.length) return 'I';
+        if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase();
+        return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase();
+    };
+
+    const setMsg = (id, text, tipo = '') => {
+        const el = document.getElementById(id);
+        el.textContent = text || '';
+        el.className = tipo ? `msg ${tipo}` : 'msg';
+    };
+
+    function aplicarConfigPlataforma(cfg) {
+        plataformaCfg = cfg;
+        const p = safeHex(cfg.cor_primaria, '#0077b6');
+        const s = safeHex(cfg.cor_secundaria, '#6b5ba6');
+        const a = safeHex(cfg.cor_destaque, '#f27d0c');
+
+        document.documentElement.style.setProperty('--color-primary', p);
+        document.documentElement.style.setProperty('--color-secondary', s);
+        document.documentElement.style.setProperty('--color-accent', a);
+
+        const nome = cfg.nome_plataforma || 'Integra';
+        document.title = `${nome} — Plataforma`;
+        document.getElementById('plat-nome').textContent = nome;
+        document.getElementById('hero-titulo').textContent = nome;
+        document.getElementById('plat-subtitulo').textContent = cfg.subtitulo || '';
+        document.getElementById('hero-descricao').textContent = cfg.descricao || '';
+        document.getElementById('footer-text').textContent = `${nome} — Plataforma modular de gestão`;
+
+        const logoEl = document.getElementById('plat-logo');
+        const badgeEl = document.getElementById('plat-badge');
+        const simboloEl = document.getElementById('plat-simbolo');
+        const faviconEl = document.getElementById('favicon-link');
+
+        const logoUrl = safeUrl(cfg.logo);
+        const simboloUrl = safeUrl(cfg.simbolo);
+
+        if (logoUrl) {
+            logoEl.src = logoUrl;
+            logoEl.classList.remove('oculto');
+            badgeEl.classList.add('oculto');
+        } else {
+            logoEl.classList.add('oculto');
+            badgeEl.textContent = iniciais(nome);
+            badgeEl.classList.remove('oculto');
+        }
+
+        if (simboloUrl) {
+            simboloEl.src = simboloUrl;
+            simboloEl.classList.remove('oculto');
+            faviconEl.href = simboloUrl;
+        } else {
+            simboloEl.classList.add('oculto');
+            if (logoUrl) faviconEl.href = logoUrl;
+        }
+
+        // Preenche formulário de identidade
+        document.getElementById('cfg-nome').value = nome;
+        document.getElementById('cfg-subtitulo').value = cfg.subtitulo || '';
+        document.getElementById('cfg-descricao').value = cfg.descricao || '';
+        document.getElementById('cfg-cor1').value = p;
+        document.getElementById('cfg-cor2').value = s;
+        document.getElementById('cfg-cor3').value = a;
+    }
+
+    function renderOrganizacoes(orgs) {
+        const grid = document.getElementById('org-grid');
+        document.getElementById('org-count').textContent = String(orgs.length);
+
+        if (!orgs.length) {
+            grid.innerHTML = '<div class="empty-state">Nenhum subsistema visível no momento.</div>';
+            return;
+        }
+
+        grid.innerHTML = orgs.map((org) => {
+            const accent = safeHex(org.cor_primaria, '#0077b6');
+            const img = safeUrl(org.simbolo || org.logo);
+            const isSuper = Object.prototype.hasOwnProperty.call(org, 'visivel_na_landing');
+            const badges = [];
+            if (isSuper && !org.ativa) badges.push('<span class="badge danger">Inativa</span>');
+            if (isSuper && !org.visivel_na_landing) badges.push('<span class="badge warn">Oculta da vitrine</span>');
+
+            const btnToggleVis = isSuper
+                ? `<button type="button" class="btn btn-outline btn-sm btn-toggle-vis" data-slug="${esc(org.slug)}" data-visivel="${org.visivel_na_landing ? '1' : '0'}">${org.visivel_na_landing ? 'Ocultar' : 'Exibir'}</button>`
+                : '';
+
+            return `
+                <article class="org-card" style="--card-accent:${accent};">
+                    <div class="org-card-bar"></div>
+                    <div class="org-head">
+                        ${img
+                            ? `<img class="org-img" src="${esc(img)}" alt="${esc(org.nome)}">`
+                            : `<div class="org-initial">${esc(iniciais(org.nome))}</div>`}
+                        <div>
+                            <div class="org-name">${esc(org.nome)}</div>
+                            <div class="org-sub">${esc(org.subtitulo || org.nome_sistema || 'Integra')}</div>
+                        </div>
+                    </div>
+                    ${org.tagline ? `<div class="org-tagline">${esc(org.tagline)}</div>` : ''}
+                    ${badges.length ? `<div class="badges">${badges.join('')}</div>` : ''}
+                    <div class="org-actions">
+                        <a class="btn btn-primary btn-sm" style="background:${accent};" href="/app/${encodeURIComponent(org.slug)}/">Acessar</a>
+                        ${btnToggleVis}
+                    </div>
+                </article>
+            `;
+        }).join('');
+
+        grid.querySelectorAll('.btn-toggle-vis').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+                const slug = btn.dataset.slug;
+                const novoValor = btn.dataset.visivel !== '1';
+                try {
+                    await Api.request(`/api/plataforma/organizacoes/${encodeURIComponent(slug)}/`, {
+                        method: 'PATCH',
+                        body: { visivel_na_landing: novoValor },
+                    });
+                    await carregarOrganizacoes();
+                } catch (err) {
+                    alert(err.message);
+                }
+            });
+        });
+    }
+
+    async function carregarConfig() {
+        try {
+            const cfg = await Api.requestPublic('/api/plataforma/config/');
+            aplicarConfigPlataforma(cfg);
+        } catch (err) {
+            console.error('Erro ao carregar config da plataforma:', err);
+        }
+    }
+
+    async function carregarOrganizacoes() {
+        const grid = document.getElementById('org-grid');
+        try {
+            const auth = Api.isAuthenticated();
+            const orgs = await Api.fetchAll('/api/plataforma/organizacoes/', { auth });
+            renderOrganizacoes(orgs);
+        } catch (err) {
+            // Se houver token inválido/expirado, tenta a listagem pública
+            try {
+                const orgs = await Api.fetchAll('/api/plataforma/organizacoes/', { auth: false });
+                renderOrganizacoes(orgs);
+            } catch (errPub) {
+                grid.innerHTML = `<div class="empty-state">Não foi possível carregar os subsistemas: ${esc(errPub.message)}</div>`;
+            }
+        }
+    }
+
+    function atualizarEstadoModal() {
+        const logado = Api.isAuthenticated();
+        document.getElementById('form-plat-login').classList.toggle('oculto', logado);
+        document.getElementById('panel-plat-admin').classList.toggle('oculto', !logado);
+    }
+
+    function bindModal() {
+        const backdrop = document.getElementById('modal-backdrop');
+        const abrir = () => {
+            atualizarEstadoModal();
+            backdrop.classList.remove('oculto');
+        };
+        const fechar = () => backdrop.classList.add('oculto');
+
+        document.getElementById('btn-gerenciar').addEventListener('click', abrir);
+        document.getElementById('btn-modal-close').addEventListener('click', fechar);
+        backdrop.addEventListener('click', (e) => { if (e.target === backdrop) fechar(); });
+
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+                btn.classList.add('active');
+                const tab = btn.dataset.tab;
+                document.getElementById('form-nova-org').classList.toggle('oculto', tab !== 'nova-org');
+                document.getElementById('form-config-plat').classList.toggle('oculto', tab !== 'config-plat');
+            });
+        });
+
+        document.getElementById('form-plat-login').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            setMsg('login-msg', '');
+            try {
+                await Api.login(
+                    document.getElementById('plat-user').value.trim(),
+                    document.getElementById('plat-pass').value,
+                );
+                document.getElementById('plat-pass').value = '';
+                atualizarEstadoModal();
+                await carregarOrganizacoes();
+            } catch (err) {
+                setMsg('login-msg', err.message, 'erro');
+            }
+        });
+
+        document.getElementById('btn-plat-logout').addEventListener('click', async () => {
+            Api.clearTokens();
+            atualizarEstadoModal();
+            await carregarOrganizacoes();
+        });
+
+        document.getElementById('form-nova-org').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            setMsg('org-msg', '');
+            const payload = {
+                nome: document.getElementById('org-nome').value.trim(),
+                preset_inicial: document.getElementById('org-preset').value,
+                ordem_landing: Number(document.getElementById('org-ordem').value || 0),
+                visivel_na_landing: document.getElementById('org-visivel').checked,
+            };
+            const slug = document.getElementById('org-slug').value.trim();
+            if (slug) payload.slug = slug;
+
+            try {
+                const nova = await Api.request('/api/plataforma/organizacoes/', {
+                    method: 'POST',
+                    body: payload,
+                });
+                setMsg('org-msg', `Organização "${nova.nome}" criada (/app/${nova.slug}/).`, 'ok');
+                e.target.reset();
+                document.getElementById('org-visivel').checked = true;
+                await carregarOrganizacoes();
+            } catch (err) {
+                setMsg('org-msg', err.message, 'erro');
+            }
+        });
+
+        document.getElementById('form-config-plat').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            setMsg('cfg-msg', '');
+            const fd = new FormData();
+            fd.append('nome_plataforma', document.getElementById('cfg-nome').value.trim());
+            fd.append('subtitulo', document.getElementById('cfg-subtitulo').value.trim());
+            fd.append('descricao', document.getElementById('cfg-descricao').value.trim());
+            fd.append('cor_primaria', document.getElementById('cfg-cor1').value);
+            fd.append('cor_secundaria', document.getElementById('cfg-cor2').value);
+            fd.append('cor_destaque', document.getElementById('cfg-cor3').value);
+
+            const logoFile = document.getElementById('cfg-logo').files[0];
+            const simboloFile = document.getElementById('cfg-simbolo').files[0];
+            if (logoFile) fd.append('logo', logoFile);
+            if (simboloFile) fd.append('simbolo', simboloFile);
+
+            try {
+                const updated = await Api.request('/api/plataforma/config/', {
+                    method: 'PATCH',
+                    body: fd,
+                });
+                aplicarConfigPlataforma(updated);
+                document.getElementById('cfg-logo').value = '';
+                document.getElementById('cfg-simbolo').value = '';
+                setMsg('cfg-msg', 'Identidade da landing page atualizada.', 'ok');
+            } catch (err) {
+                setMsg('cfg-msg', err.message, 'erro');
+            }
+        });
+    }
+
+    Api.onUnauthorized = () => {
+        atualizarEstadoModal();
+    };
+
+    bindModal();
+    carregarConfig();
+    carregarOrganizacoes();
+})();
+
+===== C:\Users\eduar\OneDrive\Área de Trabalho\projects\integra\integra\static\integra\js\utils.js =====
+const MEAC_BADGES = ['badge-blue', 'badge-green', 'badge-yellow', 'badge-purple', 'badge-red', 'badge-orange'];
+const MEAC_BORDERS = ['#0077b6', '#76b82a', '#ffc200', '#6b5ba6', '#d61a1a', '#f27d0c'];
+
+const TITLES = {
+    dashboard: 'Painel da Mocidade',
+    integrantes: 'Integrantes',
+    setores: 'Setores',
+    atividades: 'Atividades',
+    eventos: 'Eventos & Chamada',
+    usuarios: 'Usuários & Acessos',
+};
+
+const CORES_ABA_MEAC = [
+    { hex: '#0077b6', nome: 'Azul' },
+    { hex: '#76b82a', nome: 'Verde' },
+    { hex: '#ffc200', nome: 'Amarelo' },
+    { hex: '#6b5ba6', nome: 'Roxo' },
+    { hex: '#d61a1a', nome: 'Vermelho' },
+    { hex: '#f27d0c', nome: 'Laranja' },
+];
+
+const LABELS_TIPO_ABA = {
+    CONTEUDO: 'Painel / Conteúdo livre',
+    LISTA: 'Lista / Checklist de demandas',
+    LINK: 'Link externo',
+};
+
+const LABELS_CARGO = {
+    COORDENADOR: 'Coordenador',
+    TRABALHADOR: 'Trabalhador',
+};
+
+const state = {
+    view: 'dashboard',
+    me: null,
+    abaBusca: '',
+    setores: [],
+    atividades: [],
+    integrantes: [],
+    eventos: [],
+    abas: [],
+    usuarios: [],
+};
+
+// ---------- PERMISSÕES ----------
+
+function isDiretoria() {
+    return Boolean(state.me?.is_diretoria);
+}
+
+function isCoordenador() {
+    return Boolean(state.me?.is_coordenador);
+}
+
+function podeGerenciarAbas() {
+    return Boolean(state.me?.pode_gerenciar_abas);
+}
+
+function setoresCoordenadosIds() {
+    return (state.me?.vinculos || [])
+        .filter((v) => v.cargo === 'COORDENADOR')
+        .map((v) => v.setor);
+}
+
+function podeEditarAtividade(atividade) {
+    if (isDiretoria()) return true;
+    const coord = setoresCoordenadosIds();
+    return (atividade.setores || []).some((sid) => coord.includes(sid));
+}
+
+// ---------- UTILITÁRIOS ----------
+
+function esc(str) {
+    return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function formatarData(isoDate) {
+    if (!isoDate) return '-';
+    const [ano, mes, dia] = isoDate.split('-');
+    return dia && mes && ano ? `${dia}/${mes}/${ano}` : isoDate;
+}
+
+function formatarHora(horaStr) {
+    if (!horaStr) return '-';
+    return horaStr.slice(0, 5);
+}
+
+function urlSegura(url) {
+    return /^https?:\/\//i.test((url || '').trim());
+}
+
+function badgeSetor(setorId) {
+    const setor = state.setores.find((s) => s.id === setorId);
+    const nome = setor ? setor.nome : `Setor #${setorId}`;
+    const classe = MEAC_BADGES[setorId % MEAC_BADGES.length];
+    return `<span class="badge ${classe}">${esc(nome)}</span>`;
+}
+
+function badgeVinculo(vinculo) {
+    const classe = MEAC_BADGES[vinculo.setor % MEAC_BADGES.length];
+    const sufixo = vinculo.cargo === 'COORDENADOR' ? ' · Coord.' : '';
+    return `<span class="badge ${classe}">${esc(vinculo.setor_nome)}${sufixo}</span>`;
+}
+
+function showToast(msg, tipo = 'info') {
+    const container = document.getElementById('toast-container');
+    const el = document.createElement('div');
+    el.className = `toast toast-${tipo}`;
+    el.textContent = msg;
+    container.appendChild(el);
+    setTimeout(() => el.remove(), 4000);
+}
+
+function openModal(titulo, html) {
+    document.getElementById('modal-title').textContent = titulo;
+    document.getElementById('modal-body').innerHTML = html;
+    document.getElementById('modal-backdrop').classList.remove('oculto');
+}
+
+function closeModal() {
+    document.getElementById('modal-backdrop').classList.add('oculto');
+    document.getElementById('modal-body').innerHTML = '';
+}
+

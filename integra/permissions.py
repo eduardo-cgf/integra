@@ -3,6 +3,10 @@ from rest_framework.permissions import BasePermission, SAFE_METHODS
 
 from .models import Integrante, MembroSetor
 
+def _org_liberada(user, organizacao):
+    if not user or not user.is_authenticated or not organizacao:
+        return False
+    return bool(organizacao.ativa)
 
 def get_integrante(user, organizacao):
     if not user or not user.is_authenticated or not organizacao:
@@ -15,7 +19,7 @@ def get_integrante(user, organizacao):
 
 
 def is_admin_org(user, organizacao):
-    if not user or not user.is_authenticated or not organizacao:
+    if not _org_liberada(user, organizacao):
         return False
     if user.is_superuser:
         return True
@@ -31,7 +35,7 @@ def is_admin_org(user, organizacao):
 
 
 def tem_acesso_org(user, organizacao):
-    if not user or not user.is_authenticated or not organizacao:
+    if not _org_liberada(user, organizacao):
         return False
     if user.is_superuser:
         return True
@@ -39,7 +43,7 @@ def tem_acesso_org(user, organizacao):
 
 
 def _usuario_tem_flag_cargo(user, organizacao, flag):
-    if not user or not user.is_authenticated or not organizacao:
+    if not _org_liberada(user, organizacao):
         return False
     if is_admin_org(user, organizacao):
         return True

@@ -60,7 +60,7 @@ class AppOrganizacaoView(TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        org = get_object_or_404(Organizacao.objects.select_related('config'), slug=kwargs['org_slug'])
+        org = get_object_or_404(Organizacao.objects.select_related('config'), slug=kwargs['org_slug'], ativa=True)
         context['organizacao'] = org
         context['org_slug'] = org.slug
         return context
@@ -70,10 +70,14 @@ class AppOrganizacaoView(TemplateView):
 
 class OrganizacaoViewMixin:
     def initial(self, request, *args, **kwargs):
-        self.perform_authentication(request)
         slug = self.kwargs.get('org_slug')
-        org = Organizacao.objects.select_related('config').filter(slug=slug).first()
-        if not org or (not org.ativa and not getattr(request.user, 'is_superuser', False)):
+        org = (
+            Organizacao.objects
+            .select_related('config')
+            .filter(slug=slug, ativa=True)
+            .first()
+        )
+        if not org:
             raise NotFound('Organização não encontrada.')
         self.organizacao = org
         super().initial(request, *args, **kwargs)
