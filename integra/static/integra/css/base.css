@@ -1,0 +1,64 @@
+:root {
+    --color-primary: #0077b6;
+    --color-primary-dark: #005b8c;
+    --color-primary-soft: rgba(0, 119, 182, 0.10);
+    --color-primary-ring: rgba(0, 119, 182, 0.14);
+    --color-secondary: #6b5ba6;
+    --color-accent: #f27d0c;
+    --color-success: #76b82a;
+    --color-success-dark: #5f9620;
+    --color-warning: #ffc200;
+    --color-danger: #d61a1a;
+    --color-dark: #1c1917;
+
+    /* Aliases mantidos por compatibilidade */
+    --meac-blue: var(--color-primary);
+    --meac-blue-dark: var(--color-primary-dark);
+    --meac-green: var(--color-success);
+    --meac-yellow: var(--color-warning);
+    --meac-red: var(--color-danger);
+    --meac-purple: var(--color-secondary);
+    --meac-orange: var(--color-accent);
+    --meac-dark: var(--color-dark);
+
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --surface-soft: #f8fafc;
+    --border: #e5e7eb;
+    --text: #1f2937;
+    --text-muted: #64748b;
+    --radius: 14px;
+    --radius-sm: 9px;
+    --shadow: 0 8px 28px rgba(28, 25, 23, 0.06);
+    --sidebar-w: 260px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+.oculto { display: none !important; }
+
+/* Faixa superior dinâmica */
+.brand-stripe,
+.meac-stripe {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    z-index: 1000;
+    background: linear-gradient(
+        90deg,
+        var(--color-primary),
+        var(--color-secondary),
+        var(--color-accent)
+    );
+}
+
