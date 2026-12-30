@@ -433,6 +433,14 @@ function ativarTabelasResponsivas() {
     });
 }
 
+function estadoVazio(texto, idBotao) {
+    const botao = document.getElementById(idBotao);
+    if (!botao || botao.classList.contains('oculto')) return esc(texto);
+    return `${esc(texto)}<br><br>
+        <button type="button" class="btn btn-sm btn-primary"
+            onclick="document.getElementById('${idBotao}').click()">${esc(botao.textContent)}</button>`;
+}
+
 async function comBotaoOcupado(botao, acao) {
     const texto = botao.textContent;
     botao.disabled = true;

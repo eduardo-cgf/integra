@@ -6,7 +6,7 @@ function renderSetores() {
     const rAdmin = rotulo('admin_label');
 
     if (state.setores.length === 0) {
-        grid.innerHTML = `<div class="card empty-state">Nenhum ${esc(rSet.toLowerCase())} cadastrado.</div>`;
+        grid.innerHTML = `<div class="card empty-state">${estadoVazio(`Ainda não há ${rotulo('setores').toLowerCase()}.`, 'btn-novo-setor')}</div>`;
         return;
     }
 

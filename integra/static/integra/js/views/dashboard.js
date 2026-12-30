@@ -48,7 +48,7 @@ function renderDashboard() {
     const rChamada = rotulo('chamada');
 
     if (proximos.length === 0) {
-        listaEv.innerHTML = `<div class="empty-state">Nenhum ${esc(rEv)} futuro agendado.</div>`;
+        listaEv.innerHTML = `<div class="empty-state">${estadoVazio('Nada agendado por enquanto.', 'btn-novo-evento')}</div>`;
     } else {
         listaEv.innerHTML = `<ul class="list-clean">${proximos.map((ev) => {
             const ativ = state.atividades.find((a) => a.id === ev.atividade);

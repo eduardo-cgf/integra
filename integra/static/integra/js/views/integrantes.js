@@ -30,7 +30,10 @@ function renderIntegrantes() {
     const cols = mostrarAnjo ? 6 : 5;
     const tbody = document.getElementById('tbody-integrantes');
     if (filtrados.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="${cols}" class="empty-state">Nenhum ${esc(rInt.toLowerCase())} encontrado em ${esc(rInts)}.</td></tr>`;
+        const msg = state.integrantes.length
+            ? 'Nenhum resultado para essa busca.'
+            : estadoVazio(`Ainda não há ${rInts.toLowerCase()}.`, 'btn-novo-integrante');
+        tbody.innerHTML = `<tr><td colspan="${cols}" class="empty-state">${msg}</td></tr>`;
         return;
     }
 

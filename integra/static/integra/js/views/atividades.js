@@ -8,7 +8,10 @@ function renderAtividades() {
 
     const grid = document.getElementById('grid-atividades');
     if (filtradas.length === 0) {
-        grid.innerHTML = `<div class="card empty-state">Nenhuma ${esc(rotulo('atividade').toLowerCase())} encontrada.</div>`;
+        const msg = state.atividades.length
+            ? 'Nenhum resultado para esse filtro.'
+            : estadoVazio(`Ainda não há ${rotulo('atividades').toLowerCase()}.`, 'btn-nova-atividade');
+        grid.innerHTML = `<div class="card empty-state">${msg}</div>`;
         return;
     }
 
