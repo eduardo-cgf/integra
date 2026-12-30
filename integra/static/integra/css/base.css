@@ -10,6 +10,7 @@
     --color-warning: #ffc200;
     --color-danger: #d61a1a;
     --color-dark: #1c1917;
+    --color-on-primary: #ffffff;
 
     /* Aliases mantidos por compatibilidade */
     --meac-blue: var(--color-primary);

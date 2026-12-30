@@ -39,7 +39,7 @@
     margin: 0 auto 0.75rem;
     border-radius: 18px;
     background: var(--color-primary);
-    color: #fff;
+    color: var(--color-on-primary);
     font-size: 1.9rem;
     font-weight: 800;
     display: grid;
@@ -52,7 +52,7 @@
     height: 44px;
     border-radius: 11px;
     background: var(--color-primary);
-    color: #fff;
+    color: var(--color-on-primary);
     font-size: 1.15rem;
     font-weight: 800;
     display: grid;

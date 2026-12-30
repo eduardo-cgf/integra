@@ -127,6 +127,18 @@ function escurecerHex(hex, fator = 0.24) {
     return `#${toHex(clamp(r))}${toHex(clamp(g))}${toHex(clamp(b))}`;
 }
 
+function corDoTexto(fundo) {
+    const { r, g, b } = hexParaRgb(fundo);
+    const [R, G, B] = [r, g, b].map((v) => {
+        const c = v / 255;
+        return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    const luz = 0.2126 * R + 0.7152 * G + 0.0722 * B; // luminância (WCAG)
+    const comBranco = 1.05 / (luz + 0.05);
+    const comEscuro = (luz + 0.05) / 0.06;
+    return comBranco >= comEscuro ? '#ffffff' : '#1c1917';
+}
+
 function iniciais(nome) {
     const partes = String(nome || 'I').trim().split(/\s+/).filter(Boolean);
     if (!partes.length) return 'I';
@@ -153,6 +165,7 @@ function aplicarConfigVisual() {
     root.setProperty('--color-primary-ring', hexComAlpha(prim, 0.15));
     root.setProperty('--color-secondary', sec);
     root.setProperty('--color-accent', acc);
+    root.setProperty('--color-on-primary', corDoTexto(prim));
 
     // Faixa superior com paleta configurada ou trio principal
     const stripe = document.getElementById('brand-stripe');
