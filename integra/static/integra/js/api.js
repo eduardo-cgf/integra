@@ -22,6 +22,41 @@ const Api = {
         localStorage.removeItem(TOKEN_REFRESH_KEY);
     },
 
+    getOrgSlug() {
+        if (window.INTEGRA_ORG_SLUG) return window.INTEGRA_ORG_SLUG;
+        const match = window.location.pathname.match(/^\/app\/([^/]+)\/?/);
+        return match ? decodeURIComponent(match[1]) : null;
+    },
+
+    orgUrl(path) {
+        const clean = path.startsWith('/') ? path : `/${path}`;
+        const slug = this.getOrgSlug();
+        if (!slug) {
+            throw new Error('Organização ativa não identificada na URL.');
+        }
+        return `/api/org/${encodeURIComponent(slug)}${clean}`;
+    },
+
+    resolvePath(path) {
+        if (typeof path !== 'string') return path;
+        if (
+            /^https?:\/\//i.test(path) ||
+            path.startsWith('/api/org/') ||
+            path.startsWith('/api/plataforma/') ||
+            path.startsWith('/api/token/')
+        ) {
+            return path;
+        }
+        const slug = this.getOrgSlug();
+        if (
+            slug &&
+            /^\/api\/(setores|atividades|integrantes|eventos|abas|cargos|usuarios|config|me)(\/|\?|$)/.test(path)
+        ) {
+            return `/api/org/${encodeURIComponent(slug)}${path.slice(4)}`;
+        }
+        return path;
+    },
+
     async login(username, password) {
         const resp = await fetch('/api/token/', {
             method: 'POST',
@@ -68,18 +103,44 @@ const Api = {
             .join(' | ');
     },
 
+    async requestPublic(path, options = {}) {
+        const headers = { ...(options.headers || {}) };
+        const fetchOpts = { ...options, headers };
+        if (
+            options.body &&
+            typeof options.body !== 'string' &&
+            !(options.body instanceof FormData)
+        ) {
+            headers['Content-Type'] = 'application/json';
+            fetchOpts.body = JSON.stringify(options.body);
+        }
+
+        const resp = await fetch(this.resolvePath(path), fetchOpts);
+        if (resp.status === 204) return null;
+
+        const data = await resp.json().catch(() => null);
+        if (!resp.ok) {
+            throw new Error(this.formatError(data, resp.status));
+        }
+        return data;
+    },
+
     async request(path, options = {}, _retried = false) {
         const headers = { ...(options.headers || {}) };
         const token = this.getAccessToken();
         if (token) headers['Authorization'] = `Bearer ${token}`;
 
         const fetchOpts = { ...options, headers };
-        if (options.body && typeof options.body !== 'string') {
+        if (
+            options.body &&
+            typeof options.body !== 'string' &&
+            !(options.body instanceof FormData)
+        ) {
             headers['Content-Type'] = 'application/json';
             fetchOpts.body = JSON.stringify(options.body);
         }
 
-        const resp = await fetch(path, fetchOpts);
+        const resp = await fetch(this.resolvePath(path), fetchOpts);
 
         if (resp.status === 401 && !_retried) {
             const refreshed = await this.tryRefresh();
@@ -101,12 +162,15 @@ const Api = {
         return data;
     },
 
-    async fetchAll(path) {
+    async fetchAll(path, { auth = true } = {}) {
         let items = [];
         let nextUrl = path;
 
         while (nextUrl) {
-            const data = await this.request(nextUrl);
+            const data = auth
+                ? await this.request(nextUrl)
+                : await this.requestPublic(nextUrl);
+
             if (Array.isArray(data)) {
                 items = items.concat(data);
                 nextUrl = null;

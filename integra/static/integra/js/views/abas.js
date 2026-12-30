@@ -1,10 +1,18 @@
 function renderSidebarAbas() {
+    const ativo = moduloAtivo('abas_personalizadas');
     const btnNova = document.getElementById('btn-nova-aba');
-    btnNova.classList.toggle('oculto', !podeGerenciarAbas());
-
     const container = document.getElementById('dynamic-nav-items');
     const divider = document.getElementById('dynamic-nav-divider');
     const searchWrap = document.getElementById('dynamic-nav-search-wrap');
+
+    btnNova.classList.toggle('oculto', !(ativo && podeGerenciarAbas()));
+
+    if (!ativo) {
+        divider.classList.add('oculto');
+        searchWrap.classList.add('oculto');
+        container.innerHTML = '';
+        return;
+    }
 
     const visiveis = state.abas.filter((a) => a.ativa || a.pode_editar);
     divider.classList.toggle('oculto', visiveis.length === 0);
@@ -29,7 +37,7 @@ function renderSidebarAbas() {
         const sufixoInativa = aba.ativa ? '' : ' <small style="opacity:.6">(oculta)</small>';
         return `
             <button class="nav-item ${ativa}" data-view="${viewKey}">
-                <span class="nav-dot" style="background:${esc(aba.cor || '#0077b6')}"></span>
+                <span class="nav-dot" style="background:${safeHex(aba.cor, '#0077b6')}"></span>
                 <span>${esc(aba.nome)}${sufixoInativa}</span>
             </button>`;
     }).join('');
@@ -42,12 +50,13 @@ function renderSidebarAbas() {
 function badgesAcessoAba(aba) {
     const badges = [];
     if (aba.acesso_publico) {
-        badges.push('<span class="badge badge-green">Todos os usuários logados</span>');
-    } else if (aba.somente_cargos_permitidos) {
-        badges.push('<span class="badge badge-red">Somente Diretoria</span>');
+        badges.push('<span class="badge badge-green">Todos os usuários desta organização</span>');
+    } else if (aba.somente_admin) {
+        badges.push(`<span class="badge badge-red">Somente ${esc(rotulo('admin_label'))}</span>`);
     } else {
-        (aba.cargos_permitidos || []).forEach((cargo) => {
-            badges.push(`<span class="badge badge-purple">${esc(LABELS_CARGO[cargo] || cargo)}</span>`);
+        (aba.cargos_permitidos || []).forEach((cid) => {
+            const cargo = state.cargos.find((c) => c.id === Number(cid));
+            badges.push(`<span class="badge badge-purple">${esc(cargo ? cargo.nome : `Cargo #${cid}`)}</span>`);
         });
         (aba.setores_permitidos || []).forEach((sid) => {
             badges.push(badgeSetor(sid));
@@ -86,15 +95,16 @@ function renderAbaPersonalizada(abaId) {
         : `
             <div class="empty-state">
                 Base da aba criada no tipo <strong>${esc(LABELS_TIPO_ABA[aba.tipo] || aba.tipo)}</strong>.<br>
-                <small style="color:var(--text-muted)">Assim que as regras de conteúdo forem definidas, os módulos entram aqui.</small>
+                <small style="color:var(--text-muted)">Assim que os módulos internos forem definidos, eles entram aqui.</small>
             </div>`;
 
+    const cor = safeHex(aba.cor, '#0077b6');
     sec.innerHTML = `
-        <div class="card" style="border-top:4px solid ${esc(aba.cor || '#0077b6')}">
+        <div class="card" style="border-top:4px solid ${cor}">
             <div class="card-header">
                 <div>
                     <h2 style="display:flex;align-items:center;gap:0.55rem;">
-                        <span class="nav-dot" style="width:12px;height:12px;background:${esc(aba.cor || '#0077b6')}"></span>
+                        <span class="nav-dot" style="width:12px;height:12px;background:${cor}"></span>
                         ${esc(aba.nome)}
                         ${aba.ativa ? '' : '<span class="badge badge-gray">Oculta</span>'}
                     </h2>
@@ -118,18 +128,22 @@ function renderAbaPersonalizada(abaId) {
 }
 
 function abrirModalNovaAba(id = null) {
-    const ehDiretoria = isDiretoria();
+    const admin = isAdmin();
     const item = id ? state.abas.find((a) => a.id === id) : null;
     const cfg = item?.configuracoes || {};
-    const corAtual = item?.cor || '#0077b6';
-    const cargosMarcados = new Set(item?.cargos_permitidos || []);
-    const setoresMarcados = new Set(item?.setores_permitidos || []);
+    const paleta = getPaleta();
+    const corAtual = safeHex(item?.cor, paleta[0]?.hex || '#0077b6');
+    const cargosMarcados = new Set((item?.cargos_permitidos || []).map(Number));
+    const setoresMarcados = new Set((item?.setores_permitidos || []).map(Number));
+    const rSet = rotulo('setor').toLowerCase();
+    const rSets = rotulo('setores');
+    const rAdmin = rotulo('admin_label');
 
-    const swatchesHtml = CORES_ABA_MEAC.map((c) => `
+    const swatchesHtml = paleta.map((c) => `
         <button type="button"
-                class="color-swatch ${corAtual === c.hex ? 'selected' : ''}"
+                class="color-swatch ${corAtual.toLowerCase() === c.hex.toLowerCase() ? 'selected' : ''}"
                 data-cor="${c.hex}"
-                title="${c.nome}"
+                title="${esc(c.nome || c.hex)}"
                 style="background:${c.hex}"></button>
     `).join('');
 
@@ -140,7 +154,7 @@ function abrirModalNovaAba(id = null) {
                 <div class="form-row">
                     <div class="form-group">
                         <label class="field-label" for="aba-nome">Nome da aba *</label>
-                        <input type="text" id="aba-nome" required maxlength="60" placeholder="Ex.: Escala de Som, Anjos..." value="${esc(item?.nome || '')}">
+                        <input type="text" id="aba-nome" required maxlength="60" placeholder="Ex.: Escalas, Documentos..." value="${esc(item?.nome || '')}">
                     </div>
                     <div class="form-group">
                         <label class="field-label" for="aba-tipo">Tipo</label>
@@ -158,7 +172,10 @@ function abrirModalNovaAba(id = null) {
                 <div class="form-group" style="margin-bottom:0;">
                     <label class="field-label">Cor na barra lateral</label>
                     <input type="hidden" id="aba-cor" value="${esc(corAtual)}">
-                    <div class="color-swatch-row" id="aba-cor-swatches">${swatchesHtml}</div>
+                    <div class="color-swatch-row" id="aba-cor-swatches">
+                        ${swatchesHtml}
+                        <input type="color" id="aba-cor-custom" value="${esc(corAtual)}" title="Escolher outra cor" style="width:42px;height:30px;padding:1px;">
+                    </div>
                 </div>
             </div>
 
@@ -167,40 +184,38 @@ function abrirModalNovaAba(id = null) {
                 <div style="display:flex;flex-wrap:wrap;gap:0.65rem;margin-bottom:0.85rem;">
                     <label class="check-item">
                         <input type="checkbox" id="aba-publica" ${item?.acesso_publico ? 'checked' : ''}>
-                        <span>Todos os usuários logados</span>
+                        <span>Todos os usuários desta organização</span>
                     </label>
-                    <label class="check-item ${ehDiretoria ? '' : 'oculto'}">
-                        <input type="checkbox" id="aba-somente-diretoria" ${ehDiretoria && item?.somente_cargos_permitidos ? 'checked' : ''} ${ehDiretoria ? '' : 'disabled'}>
-                        <span>Somente Diretoria</span>
+                    <label class="check-item ${admin ? '' : 'oculto'}">
+                        <input type="checkbox" id="aba-somente-admin" ${admin && item?.somente_admin ? 'checked' : ''} ${admin ? '' : 'disabled'}>
+                        <span>Somente ${esc(rAdmin)}</span>
                     </label>
                 </div>
 
                 <div id="aba-regras-detalhe">
                     <p style="margin:0 0 0.7rem;font-size:0.82rem;color:var(--text-muted);">
-                        Se marcar <strong>cargo(s) e setor(es)</strong> juntos, entra apenas quem tiver aquele cargo naquele setor.
+                        Se marcar <strong>cargo(s) e ${esc(rSet)}(es)</strong> juntos, entra apenas quem tiver aquele cargo naquele ${esc(rSet)}.
                     </p>
                     <div class="form-group">
                         <label class="field-label">Cargos permitidos</label>
-                        <div class="check-grid" style="max-height:none;">
-                            <label class="check-item">
-                                <input type="checkbox" name="aba-cargo" value="COORDENADOR" ${cargosMarcados.has('COORDENADOR') ? 'checked' : ''}>
-                                <span>Coordenador</span>
-                            </label>
-                            <label class="check-item">
-                                <input type="checkbox" name="aba-cargo" value="TRABALHADOR" ${cargosMarcados.has('TRABALHADOR') ? 'checked' : ''}>
-                                <span>Trabalhador</span>
-                            </label>
+                        <div class="check-grid" style="max-height:140px;">
+                            ${state.cargos.map((c) => `
+                                <label class="check-item">
+                                    <input type="checkbox" name="aba-cargo" value="${c.id}" ${cargosMarcados.has(c.id) ? 'checked' : ''}>
+                                    <span>${esc(c.nome)}</span>
+                                </label>
+                            `).join('') || '<span style="color:var(--text-muted)">Nenhum cargo cadastrado.</span>'}
                         </div>
                     </div>
                     <div class="form-group" style="margin-bottom:0;">
-                        <label class="field-label">Setores permitidos</label>
+                        <label class="field-label">${esc(rSets)} permitidos</label>
                         <div class="check-grid">
                             ${state.setores.map((s) => `
                                 <label class="check-item">
                                     <input type="checkbox" name="aba-setor" value="${s.id}" ${setoresMarcados.has(s.id) ? 'checked' : ''}>
                                     <span>${esc(s.nome)}</span>
                                 </label>
-                            `).join('') || '<span style="color:var(--text-muted)">Nenhum setor cadastrado.</span>'}
+                            `).join('') || `<span style="color:var(--text-muted)">Nenhum ${esc(rSet)} cadastrado.</span>`}
                         </div>
                     </div>
                 </div>
@@ -238,30 +253,39 @@ function abrirModalNovaAba(id = null) {
         </form>
     `);
 
+    const hiddenCor = document.getElementById('aba-cor');
+    const customCor = document.getElementById('aba-cor-custom');
+
     document.querySelectorAll('#aba-cor-swatches .color-swatch').forEach((btn) => {
         btn.addEventListener('click', () => {
             document.querySelectorAll('#aba-cor-swatches .color-swatch').forEach((b) => b.classList.remove('selected'));
             btn.classList.add('selected');
-            document.getElementById('aba-cor').value = btn.dataset.cor;
+            hiddenCor.value = btn.dataset.cor;
+            customCor.value = btn.dataset.cor;
         });
     });
 
+    customCor.addEventListener('input', () => {
+        document.querySelectorAll('#aba-cor-swatches .color-swatch').forEach((b) => b.classList.remove('selected'));
+        hiddenCor.value = customCor.value;
+    });
+
     const cbPublica = document.getElementById('aba-publica');
-    const cbDiretoria = document.getElementById('aba-somente-diretoria');
+    const cbAdmin = document.getElementById('aba-somente-admin');
     const blocoRegras = document.getElementById('aba-regras-detalhe');
     const selTipo = document.getElementById('aba-tipo');
     const campoLink = document.getElementById('aba-campo-link');
 
     function atualizarVisibilidadeRegras() {
-        blocoRegras.classList.toggle('oculto', cbPublica.checked || cbDiretoria.checked);
+        blocoRegras.classList.toggle('oculto', cbPublica.checked || cbAdmin.checked);
     }
 
     cbPublica.addEventListener('change', () => {
-        if (cbPublica.checked) cbDiretoria.checked = false;
+        if (cbPublica.checked) cbAdmin.checked = false;
         atualizarVisibilidadeRegras();
     });
-    cbDiretoria.addEventListener('change', () => {
-        if (cbDiretoria.checked) cbPublica.checked = false;
+    cbAdmin.addEventListener('change', () => {
+        if (cbAdmin.checked) cbPublica.checked = false;
         atualizarVisibilidadeRegras();
     });
     selTipo.addEventListener('change', () => {
@@ -277,11 +301,11 @@ function abrirModalNovaAba(id = null) {
         erroEl.textContent = '';
 
         const publica = cbPublica.checked;
-        const soDiretoria = ehDiretoria && cbDiretoria.checked;
-        const cargos = (publica || soDiretoria)
+        const soAdmin = admin && cbAdmin.checked;
+        const cargos = (publica || soAdmin)
             ? []
-            : Array.from(document.querySelectorAll('input[name="aba-cargo"]:checked')).map((el) => el.value);
-        const setores = (publica || soDiretoria)
+            : Array.from(document.querySelectorAll('input[name="aba-cargo"]:checked')).map((el) => Number(el.value));
+        const setores = (publica || soAdmin)
             ? []
             : Array.from(document.querySelectorAll('input[name="aba-setor"]:checked')).map((el) => Number(el.value));
 
@@ -298,12 +322,12 @@ function abrirModalNovaAba(id = null) {
         const payload = {
             nome: document.getElementById('aba-nome').value.trim(),
             descricao: document.getElementById('aba-descricao').value.trim(),
-            cor: document.getElementById('aba-cor').value,
+            cor: hiddenCor.value,
             tipo: selTipo.value,
             ordem: Number(document.getElementById('aba-ordem').value) || 0,
             ativa: document.getElementById('aba-ativa').checked,
             acesso_publico: publica,
-            somente_cargos_permitidos: soDiretoria,
+            somente_admin: soAdmin,
             cargos_permitidos: cargos,
             setores_permitidos: setores,
             configuracoes,

@@ -1,4 +1,20 @@
 function renderIntegrantes() {
+    const mostrarAnjo = moduloAtivo('anjo');
+    const rInt = rotulo('integrante');
+    const rInts = rotulo('integrantes');
+    const rSets = rotulo('setores');
+    const rAnjo = rotulo('anjo');
+
+    document.getElementById('thead-integrantes').innerHTML = `
+        <tr>
+            <th>Nome</th>
+            <th>Celular</th>
+            <th>Aniversário</th>
+            ${mostrarAnjo ? `<th>${esc(rAnjo)}</th>` : ''}
+            <th>${esc(rSets)} &amp; Cargos</th>
+            <th>Ações</th>
+        </tr>`;
+
     const busca = document.getElementById('filtro-int-busca').value.trim().toLowerCase();
     const setorFiltro = document.getElementById('filtro-int-setor').value;
 
@@ -11,20 +27,23 @@ function renderIntegrantes() {
         return matchBusca && matchSetor;
     });
 
+    const cols = mostrarAnjo ? 6 : 5;
     const tbody = document.getElementById('tbody-integrantes');
     if (filtrados.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Nenhum integrante encontrado.</td></tr>';
+        tbody.innerHTML = `<tr><td colspan="${cols}" class="empty-state">Nenhum ${esc(rInt.toLowerCase())} encontrado em ${esc(rInts)}.</td></tr>`;
         return;
     }
 
-    const ehDiretoria = isDiretoria();
+    const admin = isAdmin();
 
     tbody.innerHTML = filtrados.map((i) => {
-        const anjo = state.integrantes.find((a) => a.id === i.anjo);
+        const anjo = mostrarAnjo ? state.integrantes.find((a) => a.id === i.anjo) : null;
         const vinculos = i.vinculos_setor || [];
         const setoresHtml = vinculos.length
             ? vinculos.map(badgeVinculo).join('')
-            : ((i.setores || []).length ? i.setores.map(badgeSetor).join('') : '<span class="badge badge-gray">Sem setor</span>');
+            : ((i.setores || []).length
+                ? i.setores.map(badgeSetor).join('')
+                : `<span class="badge badge-gray">Sem ${esc(rotulo('setor').toLowerCase())}</span>`);
         const userTag = i.usuario_username
             ? ` <span class="badge badge-gray">@${esc(i.usuario_username)}</span>`
             : '';
@@ -37,12 +56,12 @@ function renderIntegrantes() {
                 </td>
                 <td>${esc(i.celular || '-')}</td>
                 <td>${formatarData(i.data_aniversario)}</td>
-                <td>${anjo ? `<span class="badge badge-purple">${esc(anjo.nome)}</span>` : '-'}</td>
+                ${mostrarAnjo ? `<td>${anjo ? `<span class="badge badge-purple">${esc(anjo.nome)}</span>` : '-'}</td>` : ''}
                 <td>${setoresHtml}</td>
                 <td>
                     <div style="display:flex;gap:0.4rem;">
                         <button class="btn btn-sm btn-outline" onclick="abrirModalIntegrante(${i.id})">Editar</button>
-                        ${ehDiretoria ? `<button class="btn btn-sm btn-danger-outline" onclick="excluirIntegrante(${i.id})">Excluir</button>` : ''}
+                        ${admin ? `<button class="btn btn-sm btn-danger-outline" onclick="excluirIntegrante(${i.id})">Excluir</button>` : ''}
                     </div>
                 </td>
             </tr>`;
@@ -51,13 +70,21 @@ function renderIntegrantes() {
 
 function abrirModalIntegrante(id = null) {
     const item = id ? state.integrantes.find((i) => i.id === id) : null;
-    const ehDiretoria = isDiretoria();
+    const admin = isAdmin();
+    const mostrarAnjo = moduloAtivo('anjo');
+    const rInt = rotulo('integrante');
+    const rSet = rotulo('setor');
+    const rSets = rotulo('setores');
+    const rAtivs = rotulo('atividades');
+    const rAnjo = rotulo('anjo');
+    const rAdmin = rotulo('admin_label');
+    const cargoPadraoId = state.cargos[0]?.id || null;
 
     const vinculosMap = new Map();
     if (item?.vinculos_setor?.length) {
-        item.vinculos_setor.forEach((v) => vinculosMap.set(v.setor, v.cargo));
-    } else if (item?.setores?.length) {
-        item.setores.forEach((sid) => vinculosMap.set(sid, 'TRABALHADOR'));
+        item.vinculos_setor.forEach((v) => vinculosMap.set(v.setor, Number(v.cargo)));
+    } else if (item?.setores?.length && cargoPadraoId) {
+        item.setores.forEach((sid) => vinculosMap.set(sid, cargoPadraoId));
     }
 
     const atividadesMarcadas = new Set(item ? item.atividades : []);
@@ -67,33 +94,45 @@ function abrirModalIntegrante(id = null) {
         .map((i) => `<option value="${i.id}" ${item && item.anjo === i.id ? 'selected' : ''}>${esc(i.nome)}</option>`)
         .join('');
 
-    const blocoSetoresHtml = ehDiretoria
-        ? `
-            <div class="vinculo-list" id="int-vinculos-list">
-                ${state.setores.map((s) => {
-                    const ativo = vinculosMap.has(s.id);
-                    const cargo = vinculosMap.get(s.id) || 'TRABALHADOR';
-                    const tagDir = s.is_diretoria ? ' <span class="badge badge-red">Admin</span>' : '';
-                    return `
-                        <div class="vinculo-row">
-                            <label>
-                                <input type="checkbox" class="cb-vinculo-setor" value="${s.id}" ${ativo ? 'checked' : ''}>
-                                <span>${esc(s.nome)}${tagDir}</span>
-                            </label>
-                            <select class="cargo-select" data-setor="${s.id}" ${ativo ? '' : 'disabled'}>
-                                <option value="TRABALHADOR" ${cargo === 'TRABALHADOR' ? 'selected' : ''}>Trabalhador</option>
-                                <option value="COORDENADOR" ${cargo === 'COORDENADOR' ? 'selected' : ''}>Coordenador</option>
-                            </select>
-                        </div>`;
-                }).join('') || '<span style="color:var(--text-muted)">Cadastre setores primeiro.</span>'}
-            </div>`
+    const blocoSetoresHtml = admin
+        ? (state.cargos.length === 0
+            ? `<div class="info-box">Cadastre ao menos um cargo na aba <strong>Cargos</strong> antes de vincular ${esc(rSets.toLowerCase())}.</div>`
+            : `
+                <div class="vinculo-list" id="int-vinculos-list">
+                    ${state.setores.map((s) => {
+                        const ativo = vinculosMap.has(s.id);
+                        const cargoAtualId = vinculosMap.get(s.id) || cargoPadraoId;
+                        const tagDir = s.is_diretoria ? ` <span class="badge badge-red">Admin</span>` : '';
+                        const optsCargo = state.cargos.map((c) => `
+                            <option value="${c.id}" ${Number(cargoAtualId) === c.id ? 'selected' : ''}>${esc(c.nome)}</option>
+                        `).join('');
+                        return `
+                            <div class="vinculo-row">
+                                <label>
+                                    <input type="checkbox" class="cb-vinculo-setor" value="${s.id}" ${ativo ? 'checked' : ''}>
+                                    <span>${esc(s.nome)}${tagDir}</span>
+                                </label>
+                                <select class="cargo-select" data-setor="${s.id}" ${ativo ? '' : 'disabled'}>
+                                    ${optsCargo}
+                                </select>
+                            </div>`;
+                    }).join('') || `<span style="color:var(--text-muted)">Cadastre ${esc(rSets.toLowerCase())} primeiro.</span>`}
+                </div>`)
         : `
             <div style="padding:0.5rem 0;">
-                ${(item?.vinculos_setor || []).map(badgeVinculo).join('') || '<span class="badge badge-gray">Sem setor</span>'}
+                ${(item?.vinculos_setor || []).map(badgeVinculo).join('') || `<span class="badge badge-gray">Sem ${esc(rSet.toLowerCase())}</span>`}
                 <div style="margin-top:0.35rem;font-size:0.82rem;color:var(--text-muted);">
-                    Apenas a Diretoria pode alterar setores e cargos.
+                    Apenas ${esc(rAdmin)} pode alterar ${esc(rSets.toLowerCase())} e cargos.
                 </div>
             </div>`;
+
+    const campoAnjoHtml = mostrarAnjo
+        ? `
+            <div class="form-group">
+                <label class="field-label">${esc(rAnjo)}</label>
+                <select id="int-anjo">${opcoesAnjo}</select>
+            </div>`
+        : '';
 
     const html = `
         <form id="form-integrante">
@@ -103,57 +142,55 @@ function abrirModalIntegrante(id = null) {
             </div>
             <div class="form-row">
                 <div class="form-group">
-                    <label class="field-label">Data de aniversário *</label>
-                    <input type="date" id="int-aniversario" required value="${esc(item?.data_aniversario || '')}">
+                    <label class="field-label">Data de aniversário</label>
+                    <input type="date" id="int-aniversario" value="${esc(item?.data_aniversario || '')}">
                 </div>
                 <div class="form-group">
                     <label class="field-label">Celular</label>
                     <input type="text" id="int-celular" placeholder="(62) 99999-0000" value="${esc(item?.celular || '')}">
                 </div>
             </div>
-            <div class="form-row">
+            <div class="${mostrarAnjo ? 'form-row' : ''}">
                 <div class="form-group">
                     <label class="field-label">E-mail</label>
                     <input type="email" id="int-email" value="${esc(item?.email || '')}">
                 </div>
-                <div class="form-group">
-                    <label class="field-label">Anjo (acolhimento)</label>
-                    <select id="int-anjo">${opcoesAnjo}</select>
-                </div>
+                ${campoAnjoHtml}
             </div>
             <div class="form-group">
-                <label class="field-label">Setores &amp; Cargos</label>
+                <label class="field-label">${esc(rSets)} &amp; Cargos</label>
                 ${blocoSetoresHtml}
             </div>
             <div class="form-group">
-                <label class="field-label">Atividades (disponíveis conforme os setores vinculados)</label>
+                <label class="field-label">${esc(rAtivs)} (disponíveis conforme os ${esc(rSets.toLowerCase())} vinculados ou abertas)</label>
                 <div class="check-grid" id="int-atividades-grid"></div>
             </div>
             <p id="form-int-erro" class="erro"></p>
             <div class="modal-actions">
                 <button type="button" class="btn btn-outline" onclick="closeModal()">Cancelar</button>
-                <button type="submit" class="btn btn-primary">${item ? 'Salvar alterações' : 'Cadastrar integrante'}</button>
+                <button type="submit" class="btn btn-primary">${item ? 'Salvar alterações' : `Cadastrar ${esc(rInt.toLowerCase())}`}</button>
             </div>
         </form>
     `;
 
-    openModal(item ? 'Editar Integrante' : 'Novo Integrante', html);
+    openModal(item ? `Editar ${rInt}` : `Novo ${rInt}`, html);
 
     function atualizarAtividadesCompativeis() {
         const setoresAtuais = new Set(vinculosMap.keys());
         const grid = document.getElementById('int-atividades-grid');
         if (state.atividades.length === 0) {
-            grid.innerHTML = '<span style="color:var(--text-muted)">Nenhuma atividade cadastrada.</span>';
+            grid.innerHTML = `<span style="color:var(--text-muted)">Nenhuma ${esc(rotulo('atividade').toLowerCase())} cadastrada.</span>`;
             return;
         }
 
         grid.innerHTML = state.atividades.map((a) => {
-            const compativel = (a.setores || []).some((sid) => setoresAtuais.has(sid));
+            const aberta = (a.setores || []).length === 0;
+            const compativel = aberta || (a.setores || []).some((sid) => setoresAtuais.has(sid));
             const checked = compativel && atividadesMarcadas.has(a.id);
             return `
-                <label class="check-item ${compativel ? '' : 'disabled'}" title="${compativel ? '' : 'Marque um setor desta atividade para habilitar'}">
+                <label class="check-item ${compativel ? '' : 'disabled'}" title="${compativel ? '' : `Marque um ${rSet.toLowerCase()} vinculado para habilitar`}">
                     <input type="checkbox" name="int-atividade" value="${a.id}" ${checked ? 'checked' : ''} ${compativel ? '' : 'disabled'}>
-                    <span>${esc(a.nome)}</span>
+                    <span>${esc(a.nome)}${aberta ? ' <small style="opacity:.6">(geral)</small>' : ''}</span>
                 </label>`;
         }).join('');
 
@@ -166,14 +203,14 @@ function abrirModalIntegrante(id = null) {
         });
     }
 
-    if (ehDiretoria) {
+    if (admin) {
         document.querySelectorAll('.cb-vinculo-setor').forEach((cb) => {
             const sid = Number(cb.value);
             const selCargo = document.querySelector(`.cargo-select[data-setor="${sid}"]`);
 
             cb.addEventListener('change', () => {
                 if (cb.checked) {
-                    vinculosMap.set(sid, selCargo.value);
+                    vinculosMap.set(sid, Number(selCargo.value));
                     selCargo.disabled = false;
                 } else {
                     vinculosMap.delete(sid);
@@ -184,7 +221,7 @@ function abrirModalIntegrante(id = null) {
 
             selCargo.addEventListener('change', () => {
                 if (cb.checked) {
-                    vinculosMap.set(sid, selCargo.value);
+                    vinculosMap.set(sid, Number(selCargo.value));
                 }
             });
         });
@@ -199,24 +236,31 @@ function abrirModalIntegrante(id = null) {
 
         const payload = {
             nome: document.getElementById('int-nome').value.trim(),
-            data_aniversario: document.getElementById('int-aniversario').value,
+            data_aniversario: document.getElementById('int-aniversario').value || null,
             celular: document.getElementById('int-celular').value.trim() || null,
             email: document.getElementById('int-email').value.trim() || null,
-            anjo: document.getElementById('int-anjo').value ? Number(document.getElementById('int-anjo').value) : null,
             atividades: Array.from(document.querySelectorAll('input[name="int-atividade"]:checked')).map((el) => Number(el.value)),
         };
 
-        if (ehDiretoria) {
-            payload.vinculos = Array.from(vinculosMap.entries()).map(([setor, cargo]) => ({ setor, cargo }));
+        if (mostrarAnjo) {
+            const anjoVal = document.getElementById('int-anjo').value;
+            payload.anjo = anjoVal ? Number(anjoVal) : null;
+        }
+
+        if (admin && state.cargos.length > 0) {
+            payload.vinculos = Array.from(vinculosMap.entries()).map(([setor, cargo]) => ({
+                setor,
+                cargo: Number(cargo),
+            }));
         }
 
         try {
             if (item) {
                 await Api.request(`/api/integrantes/${item.id}/`, { method: 'PATCH', body: payload });
-                showToast('Integrante atualizado com sucesso!', 'success');
+                showToast(`${rInt} atualizado com sucesso!`, 'success');
             } else {
                 await Api.request('/api/integrantes/', { method: 'POST', body: payload });
-                showToast('Integrante cadastrado com sucesso!', 'success');
+                showToast(`${rInt} cadastrado com sucesso!`, 'success');
             }
             closeModal();
             await carregarTudo();
@@ -231,7 +275,7 @@ async function excluirIntegrante(id) {
     if (!confirm(`Deseja realmente excluir "${item?.nome}"?`)) return;
     try {
         await Api.request(`/api/integrantes/${id}/`, { method: 'DELETE' });
-        showToast('Integrante excluído.', 'success');
+        showToast(`${rotulo('integrante')} excluído.`, 'success');
         await carregarTudo();
     } catch (err) {
         showToast(err.message, 'error');

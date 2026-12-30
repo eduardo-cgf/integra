@@ -1,36 +1,58 @@
-function atualizarSessao() {
-    const logado = Api.isAuthenticated();
-    document.getElementById('login-screen').classList.toggle('oculto', logado);
-    document.getElementById('app-shell').classList.toggle('oculto', !logado);
-
-    if (logado) {
-        carregarTudo();
+function mostrarTela(modo, mensagem = '') {
+    document.getElementById('login-screen').classList.toggle('oculto', modo !== 'login');
+    document.getElementById('access-denied-screen').classList.toggle('oculto', modo !== 'denied');
+    document.getElementById('app-shell').classList.toggle('oculto', modo !== 'app');
+    if (modo === 'denied' && mensagem) {
+        document.getElementById('denied-message').textContent = mensagem;
     }
 }
 
-function aplicarPermissoesUI() {
-    const diretoria = isDiretoria();
-    const coordenador = isCoordenador();
+function atualizarSessao() {
+    const logado = Api.isAuthenticated();
+    if (!logado) {
+        mostrarTela('login');
+        return;
+    }
+    carregarTudo();
+}
 
-    document.getElementById('nav-usuarios').classList.toggle('oculto', !diretoria);
-    document.getElementById('btn-nova-aba').classList.toggle('oculto', !podeGerenciarAbas());
-    document.getElementById('btn-novo-setor').classList.toggle('oculto', !diretoria);
-    document.getElementById('btn-nova-atividade').classList.toggle('oculto', !(diretoria || coordenador));
+function aplicarPermissoesUI() {
+    const admin = isAdmin();
+    const gerAtiv = podeGerenciarAtividades();
+    const gerUsr = podeGerenciarUsuarios();
+    const gerAbas = podeGerenciarAbas() && moduloAtivo('abas_personalizadas');
+
+    document.getElementById('nav-usuarios').classList.toggle('oculto', !gerUsr);
+    document.getElementById('nav-cargos').classList.toggle('oculto', !admin);
+    document.getElementById('nav-configuracoes').classList.toggle('oculto', !admin);
+    document.getElementById('btn-vincular-usuario').classList.toggle('oculto', !state.me?.is_superuser);
+    document.getElementById('btn-nova-aba').classList.toggle('oculto', !gerAbas);
+    document.getElementById('btn-novo-setor').classList.toggle('oculto', !admin);
+    document.getElementById('btn-nova-atividade').classList.toggle('oculto', !gerAtiv);
 
     const userInfo = document.getElementById('sidebar-user-info');
     if (state.me) {
-        const papel = diretoria ? 'Diretoria' : (coordenador ? 'Coordenador' : 'Trabalhador');
+        const cargosUnicos = [...new Set((state.me.vinculos || []).map((v) => v.cargo_nome).filter(Boolean))];
+        let papel = cargosUnicos.join(', ');
+        if (state.me.is_superuser) {
+            papel = 'Superusuário';
+        } else if (admin) {
+            papel = papel ? `${rotulo('admin_label')} · ${papel}` : rotulo('admin_label');
+        } else if (!papel) {
+            papel = 'Membro';
+        }
         const nome = state.me.integrante_nome || state.me.username;
-        userInfo.innerHTML = `<strong>${esc(nome)}</strong><br>${papel}`;
+        userInfo.innerHTML = `<strong>${esc(nome)}</strong><br>${esc(papel)}`;
     } else {
         userInfo.innerHTML = '';
     }
 }
 
 function mudarView(viewName) {
-    if (viewName === 'usuarios' && !isDiretoria()) {
-        viewName = 'dashboard';
-    }
+    if (viewName === 'usuarios' && !podeGerenciarUsuarios()) viewName = 'dashboard';
+    if ((viewName === 'cargos' || viewName === 'configuracoes') && !isAdmin()) viewName = 'dashboard';
+    if (viewName.startsWith('custom-') && !moduloAtivo('abas_personalizadas')) viewName = 'dashboard';
+
     state.view = viewName;
 
     if (viewName.startsWith('custom-')) {
@@ -38,7 +60,7 @@ function mudarView(viewName) {
         const aba = state.abas.find((a) => a.id === abaId);
         document.getElementById('topbar-title').textContent = aba ? aba.nome : 'Aba';
     } else {
-        document.getElementById('topbar-title').textContent = TITLES[viewName] || 'Integra';
+        document.getElementById('topbar-title').textContent = getTituloView(viewName);
     }
 
     document.querySelectorAll('.nav-item').forEach((btn) => {
@@ -58,10 +80,35 @@ function fecharMenuMobile() {
     document.getElementById('sidebar-overlay').classList.add('oculto');
 }
 
-async function carregarTudo() {
+async function carregarConfigPublica() {
     try {
-        const [me, setores, atividades, integrantes, eventos, abas] = await Promise.all([
-            Api.request('/api/me/'),
+        const cfg = await Api.requestPublic('/api/config/publica/');
+        state.config = cfg;
+        aplicarConfigVisual();
+        aplicarRotulosUI();
+    } catch (err) {
+        console.error('Erro ao carregar configuração pública:', err);
+    }
+}
+
+async function carregarTudo() {
+    let me;
+    try {
+        me = await Api.request('/api/me/');
+    } catch (err) {
+        if (!Api.isAuthenticated()) {
+            mostrarTela('login');
+            return;
+        }
+        mostrarTela('denied', err.message || 'Você não tem acesso a esta organização.');
+        return;
+    }
+
+    try {
+        state.me = me;
+        const [config, cargos, setores, atividades, integrantes, eventos, abas] = await Promise.all([
+            Api.request('/api/config/'),
+            Api.fetchAll('/api/cargos/'),
             Api.fetchAll('/api/setores/'),
             Api.fetchAll('/api/atividades/'),
             Api.fetchAll('/api/integrantes/'),
@@ -69,28 +116,43 @@ async function carregarTudo() {
             Api.fetchAll('/api/abas/'),
         ]);
 
-        state.me = me;
+        state.config = config;
+        state.cargos = cargos.sort((a, b) => (a.ordem - b.ordem) || a.nome.localeCompare(b.nome));
         state.setores = setores.sort((a, b) => a.nome.localeCompare(b.nome));
         state.atividades = atividades.sort((a, b) => a.nome.localeCompare(b.nome));
         state.integrantes = integrantes.sort((a, b) => a.nome.localeCompare(b.nome));
-        state.eventos = eventos.sort((a, b) => `${b.data} ${b.horario}`.localeCompare(`${a.data} ${a.horario}`));
+        state.eventos = eventos.sort((a, b) =>
+            `${b.data} ${b.horario || ''}`.localeCompare(`${a.data} ${a.horario || ''}`)
+        );
         state.abas = abas.sort((a, b) => (a.ordem - b.ordem) || (a.id - b.id));
 
-        state.usuarios = me.is_diretoria
+        state.usuarios = me.pode_gerenciar_usuarios
             ? (await Api.fetchAll('/api/usuarios/')).sort((a, b) => a.username.localeCompare(b.username))
             : [];
 
+        mostrarTela('app');
+        aplicarConfigVisual();
+        aplicarRotulosUI();
         aplicarPermissoesUI();
         preencherFiltrosSelect();
         renderSidebarAbas();
-        renderViewAtual();
+
+        if (state.view.startsWith('custom-') && !moduloAtivo('abas_personalizadas')) {
+            mudarView('dashboard');
+        } else {
+            renderViewAtual();
+        }
     } catch (err) {
         showToast(err.message, 'error');
     }
 }
 
 function preencherFiltrosSelect() {
-    const optsSetores = '<option value="">Todos os setores</option>' +
+    const rSet = rotulo('setor').toLowerCase();
+    const rSets = rotulo('setores').toLowerCase();
+    const rAtivs = rotulo('atividades').toLowerCase();
+
+    const optsSetores = `<option value="">Todos os ${esc(rSets)}</option>` +
         state.setores.map((s) => `<option value="${s.id}">${esc(s.nome)}</option>`).join('');
 
     const selIntSetor = document.getElementById('filtro-int-setor');
@@ -100,12 +162,12 @@ function preencherFiltrosSelect() {
 
     const selAtivSetor = document.getElementById('filtro-ativ-setor');
     const valAtiv = selAtivSetor.value;
-    selAtivSetor.innerHTML = optsSetores + '<option value="ABERTA">Abertas a todos (sem setor)</option>';
+    selAtivSetor.innerHTML = optsSetores + `<option value="ABERTA">Abertas a todos (sem ${esc(rSet)})</option>`;
     selAtivSetor.value = valAtiv;
 
     const selEvAtiv = document.getElementById('filtro-ev-atividade');
     const valEv = selEvAtiv.value;
-    selEvAtiv.innerHTML = '<option value="">Todas as atividades</option>' +
+    selEvAtiv.innerHTML = `<option value="">Todas as ${esc(rAtivs)}</option>` +
         state.atividades.map((a) => `<option value="${a.id}">${esc(a.nome)}</option>`).join('');
     selEvAtiv.value = valEv;
 }
@@ -117,15 +179,33 @@ function renderViewAtual() {
     else if (state.view === 'atividades') renderAtividades();
     else if (state.view === 'eventos') renderEventos();
     else if (state.view === 'usuarios') renderUsuarios();
+    else if (state.view === 'cargos') renderCargos();
+    else if (state.view === 'configuracoes') renderConfiguracoes();
     else if (state.view.startsWith('custom-')) {
         renderAbaPersonalizada(Number(state.view.replace('custom-', '')));
     }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+function realizarLogout() {
+    Api.clearTokens();
+    state.me = null;
+    state.abaBusca = '';
+    state.cargos = [];
+    state.setores = [];
+    state.atividades = [];
+    state.integrantes = [];
+    state.eventos = [];
+    state.abas = [];
+    state.usuarios = [];
+    document.getElementById('busca-abas-sidebar').value = '';
+    state.view = 'dashboard';
+    mostrarTela('login');
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
     Api.onUnauthorized = () => {
         showToast('Sua sessão expirou. Entre novamente.', 'info');
-        atualizarSessao();
+        mostrarTela('login');
     };
 
     document.getElementById('busca-abas-sidebar').addEventListener('input', (e) => {
@@ -144,23 +224,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.getElementById('login-password').value
             );
             document.getElementById('login-password').value = '';
-            atualizarSessao();
-            showToast('Bem-vindo ao Integra!', 'success');
+            await carregarTudo();
+            if (state.me) {
+                showToast(`Bem-vindo ao ${state.config?.nome_sistema || 'Integra'}!`, 'success');
+            }
         } catch (err) {
             erro.textContent = err.message;
         }
     });
 
-    document.getElementById('btn-logout').addEventListener('click', () => {
-        Api.clearTokens();
-        state.me = null;
-        state.abaBusca = '';
-        state.abas = [];
-        state.usuarios = [];
-        document.getElementById('busca-abas-sidebar').value = '';
-        mudarView('dashboard');
-        atualizarSessao();
-    });
+    document.getElementById('btn-logout').addEventListener('click', realizarLogout);
+    document.getElementById('btn-denied-logout').addEventListener('click', realizarLogout);
 
     document.getElementById('btn-refresh-all').addEventListener('click', async () => {
         await carregarTudo();
@@ -193,7 +267,10 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('btn-nova-atividade').addEventListener('click', () => abrirModalAtividade());
     document.getElementById('btn-novo-evento').addEventListener('click', () => abrirModalEvento());
     document.getElementById('btn-novo-usuario').addEventListener('click', () => abrirModalUsuario());
+    document.getElementById('btn-vincular-usuario').addEventListener('click', () => abrirModalVincularUsuario());
+    document.getElementById('btn-novo-cargo').addEventListener('click', () => abrirModalCargo());
     document.getElementById('btn-nova-aba').addEventListener('click', () => abrirModalNovaAba());
 
+    await carregarConfigPublica();
     atualizarSessao();
 });

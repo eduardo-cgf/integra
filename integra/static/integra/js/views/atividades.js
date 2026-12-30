@@ -8,7 +8,7 @@ function renderAtividades() {
 
     const grid = document.getElementById('grid-atividades');
     if (filtradas.length === 0) {
-        grid.innerHTML = '<div class="card empty-state">Nenhuma atividade encontrada.</div>';
+        grid.innerHTML = `<div class="card empty-state">Nenhuma ${esc(rotulo('atividade').toLowerCase())} encontrada.</div>`;
         return;
     }
 
@@ -19,7 +19,7 @@ function renderAtividades() {
         const podeEditar = podeEditarAtividade(a);
 
         return `
-            <div class="entity-card" style="border-top-color:${MEAC_BORDERS[a.id % MEAC_BORDERS.length]}">
+            <div class="entity-card" style="border-top-color:${getCorBorda(a.id)}">
                 <div>
                     <h3>${esc(a.nome)}</h3>
                     <p>${esc(a.descricao || 'Sem descrição.')}</p>
@@ -36,18 +36,20 @@ function renderAtividades() {
 
 function abrirModalAtividade(id = null) {
     const item = id ? state.atividades.find((a) => a.id === id) : null;
-    const ehDiretoria = isDiretoria();
-    const coordIds = new Set(setoresCoordenadosIds());
+    const admin = isAdmin();
+    const permitidosIds = new Set(setoresGerenciaAtividadesIds());
     const setoresMarcados = new Set(item ? item.setores : []);
+    const rAtiv = rotulo('atividade');
+    const rSets = rotulo('setores');
 
-    const aviso = ehDiretoria
-        ? 'Deixe vazio para atividade aberta a todos os setores.'
-        : 'Como coordenador, você pode vincular apenas os setores que coordena.';
+    const aviso = admin
+        ? `Deixe vazio para ${rAtiv.toLowerCase()} aberta a todos os ${rSets.toLowerCase()}.`
+        : `Você pode vincular apenas os ${rSets.toLowerCase()} em que seu cargo tem permissão de gestão.`;
 
-    openModal(item ? 'Editar Atividade' : 'Nova Atividade', `
+    openModal(item ? `Editar ${rAtiv}` : `Nova ${rAtiv}`, `
         <form id="form-atividade">
             <div class="form-group">
-                <label class="field-label">Nome da atividade *</label>
+                <label class="field-label">Nome *</label>
                 <input type="text" id="ativ-nome" required value="${esc(item?.nome || '')}">
             </div>
             <div class="form-group">
@@ -55,23 +57,23 @@ function abrirModalAtividade(id = null) {
                 <textarea id="ativ-descricao">${esc(item?.descricao || '')}</textarea>
             </div>
             <div class="form-group">
-                <label class="field-label">Setores vinculados</label>
-                <p style="margin:0 0 0.45rem;font-size:0.82rem;color:var(--text-muted);">${aviso}</p>
+                <label class="field-label">${esc(rSets)} vinculados</label>
+                <p style="margin:0 0 0.45rem;font-size:0.82rem;color:var(--text-muted);">${esc(aviso)}</p>
                 <div class="check-grid">
                     ${state.setores.map((s) => {
-                        const permitido = ehDiretoria || coordIds.has(s.id);
+                        const permitido = admin || permitidosIds.has(s.id);
                         return `
                             <label class="check-item ${permitido ? '' : 'disabled'}">
                                 <input type="checkbox" name="ativ-setor" value="${s.id}" ${setoresMarcados.has(s.id) ? 'checked' : ''} ${permitido ? '' : 'disabled'}>
                                 <span>${esc(s.nome)}</span>
                             </label>`;
-                    }).join('')}
+                    }).join('') || `<span style="color:var(--text-muted)">Nenhum ${esc(rotulo('setor').toLowerCase())} cadastrado.</span>`}
                 </div>
             </div>
             <p id="form-ativ-erro" class="erro"></p>
             <div class="modal-actions">
                 <button type="button" class="btn btn-outline" onclick="closeModal()">Cancelar</button>
-                <button type="submit" class="btn btn-primary">${item ? 'Salvar alterações' : 'Criar atividade'}</button>
+                <button type="submit" class="btn btn-primary">${item ? 'Salvar alterações' : `Criar ${esc(rAtiv.toLowerCase())}`}</button>
             </div>
         </form>
     `);
@@ -90,17 +92,17 @@ function abrirModalAtividade(id = null) {
             nome: document.getElementById('ativ-nome').value.trim(),
             descricao: document.getElementById('ativ-descricao').value.trim(),
         };
-        if (ehDiretoria || !item || setoresMudaram) {
+        if (admin || !item || setoresMudaram) {
             payload.setores = selecionados;
         }
 
         try {
             if (item) {
                 await Api.request(`/api/atividades/${item.id}/`, { method: 'PATCH', body: payload });
-                showToast('Atividade atualizada!', 'success');
+                showToast(`${rAtiv} atualizada!`, 'success');
             } else {
                 await Api.request('/api/atividades/', { method: 'POST', body: payload });
-                showToast('Atividade criada!', 'success');
+                showToast(`${rAtiv} criada!`, 'success');
             }
             closeModal();
             await carregarTudo();
@@ -112,10 +114,10 @@ function abrirModalAtividade(id = null) {
 
 async function excluirAtividade(id) {
     const item = state.atividades.find((a) => a.id === id);
-    if (!confirm(`Deseja excluir a atividade "${item?.nome}"?`)) return;
+    if (!confirm(`Deseja excluir "${item?.nome}"?`)) return;
     try {
         await Api.request(`/api/atividades/${id}/`, { method: 'DELETE' });
-        showToast('Atividade excluída.', 'success');
+        showToast(`${rotulo('atividade')} excluída.`, 'success');
         await carregarTudo();
     } catch (err) {
         showToast(err.message, 'error');

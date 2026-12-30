@@ -4,25 +4,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Integra — MEAC</title>
-    <link rel="icon" type="image/png" href="{% static 'integra/img/SimboloMeac.png' %}">
+    <title>{{ organizacao.nome }} — Integra</title>
+    <link id="favicon-link" rel="icon" type="image/png" href="">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'integra/css/style.css' %}?v=8">
+    <link rel="stylesheet" href="{% static 'integra/css/style.css' %}?v=10">
 </head>
 <body>
-    <div class="meac-stripe"></div>
+    <div id="brand-stripe" class="brand-stripe"></div>
 
     <!-- TELA DE LOGIN -->
     <main id="login-screen" class="login-screen">
         <section class="login-card">
-            <img src="{% static 'integra/img/LogoMEAC.png' %}"
-                 data-fallback="{% static 'integra/img/SimboloMeac.png' %}"
-                 alt="Mocidade Espírita Aprendizes do Caminho"
-                 class="login-logo"
-                 onerror="this.onerror=null; this.src=this.dataset.fallback; this.style.maxWidth='110px';">
-            <p class="login-subtitle">Sistema <strong>Integra</strong> — Gestão da Mocidade</p>
+            <img id="login-logo" src="" alt="Logo da organização" class="login-logo oculto">
+            <div id="login-badge" class="brand-initial-lg">{{ organizacao.nome|slice:":1"|upper }}</div>
+            <h2 id="login-org-name" class="login-org-name">{{ organizacao.nome }}</h2>
+            <p id="login-subtitle" class="login-subtitle">Sistema <strong>Integra</strong></p>
 
             <form id="login-form" class="login-form">
                 <div>
@@ -36,6 +34,22 @@
                 <button type="submit" class="btn btn-primary" style="margin-top:0.4rem;">Entrar</button>
             </form>
             <p id="login-error" class="erro"></p>
+            <a href="/" class="login-back-link">← Voltar para a plataforma</a>
+        </section>
+    </main>
+
+    <!-- ACESSO NEGADO A ESTA ORGANIZAÇÃO -->
+    <main id="access-denied-screen" class="login-screen oculto">
+        <section class="login-card">
+            <div class="brand-initial-lg" style="background:var(--color-danger);">!</div>
+            <h2 class="login-org-name">Acesso não autorizado</h2>
+            <p id="denied-message" class="login-subtitle">
+                Sua conta não possui vínculo com esta organização.
+            </p>
+            <div style="display:flex;flex-direction:column;gap:0.6rem;">
+                <a href="/" class="btn btn-outline">Voltar para a plataforma</a>
+                <button type="button" id="btn-denied-logout" class="btn btn-primary">Entrar com outra conta</button>
+            </div>
         </section>
     </main>
 
@@ -45,31 +59,46 @@
 
         <aside id="sidebar" class="sidebar">
             <div class="sidebar-brand">
-                <img src="{% static 'integra/img/SimboloMeac.png' %}" alt="Símbolo MEAC">
-                <div>
-                    <div class="brand-title">Integra</div>
-                    <div class="brand-sub">Aprendizes do Caminho</div>
+                <img id="sidebar-simbolo" src="" alt="Símbolo da organização" class="oculto">
+                <div id="sidebar-badge" class="brand-initial-sm">I</div>
+                <div style="min-width:0;">
+                    <div id="sidebar-brand-title" class="brand-title">Integra</div>
+                    <div id="sidebar-brand-sub" class="brand-sub">{{ organizacao.nome }}</div>
                 </div>
             </div>
 
             <nav class="sidebar-nav">
                 <button class="nav-item active" data-view="dashboard">
-                    <span class="nav-dot" style="background:var(--meac-blue)"></span> Início
+                    <span class="nav-dot" style="background:var(--color-primary)"></span>
+                    <span id="nav-label-dashboard">Início</span>
                 </button>
                 <button class="nav-item" data-view="integrantes">
-                    <span class="nav-dot" style="background:var(--meac-green)"></span> Integrantes
+                    <span class="nav-dot" style="background:var(--color-success)"></span>
+                    <span id="nav-label-integrantes">Integrantes</span>
                 </button>
                 <button class="nav-item" data-view="setores">
-                    <span class="nav-dot" style="background:var(--meac-yellow)"></span> Setores
+                    <span class="nav-dot" style="background:var(--color-warning)"></span>
+                    <span id="nav-label-setores">Setores</span>
                 </button>
                 <button class="nav-item" data-view="atividades">
-                    <span class="nav-dot" style="background:var(--meac-purple)"></span> Atividades
+                    <span class="nav-dot" style="background:var(--color-secondary)"></span>
+                    <span id="nav-label-atividades">Atividades</span>
                 </button>
                 <button class="nav-item" data-view="eventos">
-                    <span class="nav-dot" style="background:var(--meac-red)"></span> Eventos &amp; Chamada
+                    <span class="nav-dot" style="background:var(--color-danger)"></span>
+                    <span id="nav-label-eventos">Eventos &amp; Chamada</span>
                 </button>
                 <button id="nav-usuarios" class="nav-item oculto" data-view="usuarios">
-                    <span class="nav-dot" style="background:var(--meac-orange)"></span> Usuários
+                    <span class="nav-dot" style="background:var(--color-accent)"></span>
+                    <span id="nav-label-usuarios">Usuários</span>
+                </button>
+                <button id="nav-cargos" class="nav-item oculto" data-view="cargos">
+                    <span class="nav-dot" style="background:var(--color-secondary)"></span>
+                    <span id="nav-label-cargos">Cargos</span>
+                </button>
+                <button id="nav-configuracoes" class="nav-item oculto" data-view="configuracoes">
+                    <span class="nav-dot" style="background:var(--color-dark)"></span>
+                    <span id="nav-label-configuracoes">Configurações</span>
                 </button>
 
                 <div id="dynamic-nav-divider" class="nav-divider oculto"></div>
@@ -80,12 +109,13 @@
             </nav>
 
             <div class="sidebar-footer">
-                <button id="btn-nova-aba" class="btn-nova-aba oculto" title="Criar nova aba (Diretoria e Coordenadores)">
+                <button id="btn-nova-aba" class="btn-nova-aba oculto" title="Criar nova aba">
                     <span class="btn-nova-aba-icon">+</span>
                     <span>Nova aba</span>
                 </button>
-                <span class="tagline">De coração pra você!</span>
+                <span id="sidebar-tagline" class="tagline oculto"></span>
                 <div id="sidebar-user-info" class="sidebar-user-info"></div>
+                <a href="/" class="btn btn-outline btn-sm" style="width:100%;margin-bottom:0.45rem;text-decoration:none;">← Trocar organização</a>
                 <button id="btn-logout" class="btn btn-danger-outline" style="width:100%;">Sair</button>
             </div>
         </aside>
@@ -94,7 +124,7 @@
             <header class="topbar">
                 <div class="topbar-left">
                     <button id="btn-menu-mobile" class="btn-menu-mobile" aria-label="Abrir menu">☰</button>
-                    <h1 id="topbar-title">Painel da Mocidade</h1>
+                    <h1 id="topbar-title">Painel da Organização</h1>
                 </div>
                 <button id="btn-refresh-all" class="btn btn-outline btn-sm">Atualizar dados</button>
             </header>
@@ -104,41 +134,41 @@
                 <section id="view-dashboard" class="view-section">
                     <div class="hero-banner">
                         <div>
-                            <h2>Mocidade Espírita Aprendizes do Caminho</h2>
-                            <p>Promover a formação moral, cultural e religiosa da juventude, por meio do estudo sistematizado da doutrina Espírita, da prática da caridade, da convivência fraterna e do cultivo da arte, do lazer e do esporte em seus variados aspectos.</p>
+                            <h2 id="hero-org-nome">{{ organizacao.nome }}</h2>
+                            <p id="hero-descricao"></p>
                         </div>
-                        <img src="{% static 'integra/img/SimboloMeac.png' %}" alt="Símbolo MEAC" class="hero-symbol">
+                        <img id="hero-symbol" src="" alt="Símbolo" class="hero-symbol oculto">
                     </div>
 
                     <div class="stats-grid">
                         <div class="stat-card">
-                            <div class="stat-label">Integrantes</div>
+                            <div class="stat-label" id="stat-label-integrantes">Integrantes</div>
                             <div class="stat-value" id="stat-integrantes">0</div>
                         </div>
-                        <div class="stat-card green">
-                            <div class="stat-label">Setores</div>
+                        <div class="stat-card success">
+                            <div class="stat-label" id="stat-label-setores">Setores</div>
                             <div class="stat-value" id="stat-setores">0</div>
                         </div>
-                        <div class="stat-card purple">
-                            <div class="stat-label">Atividades</div>
+                        <div class="stat-card secondary">
+                            <div class="stat-label" id="stat-label-atividades">Atividades</div>
                             <div class="stat-value" id="stat-atividades">0</div>
                         </div>
-                        <div class="stat-card orange">
-                            <div class="stat-label">Eventos</div>
+                        <div class="stat-card accent">
+                            <div class="stat-label" id="stat-label-eventos">Eventos</div>
                             <div class="stat-value" id="stat-eventos">0</div>
                         </div>
                     </div>
 
-                    <div class="dash-grid">
-                        <div class="card">
+                    <div id="dash-grid" class="dash-grid">
+                        <div id="card-aniversariantes" class="card">
                             <div class="card-header">
                                 <h3>Aniversariantes do Mês</h3>
                             </div>
                             <div id="lista-aniversariantes"></div>
                         </div>
-                        <div class="card">
+                        <div id="card-proximos-eventos" class="card">
                             <div class="card-header">
-                                <h3>Próximos Eventos</h3>
+                                <h3 id="heading-proximos-eventos">Próximos Eventos</h3>
                             </div>
                             <div id="lista-proximos-eventos"></div>
                         </div>
@@ -149,7 +179,7 @@
                 <section id="view-integrantes" class="view-section oculto">
                     <div class="card">
                         <div class="card-header">
-                            <h2>Integrantes da Mocidade</h2>
+                            <h2 id="heading-integrantes">Integrantes</h2>
                             <button id="btn-novo-integrante" class="btn btn-primary">+ Novo integrante</button>
                         </div>
                         <div class="toolbar">
@@ -158,16 +188,7 @@
                         </div>
                         <div class="table-wrap">
                             <table>
-                                <thead>
-                                    <tr>
-                                        <th>Nome</th>
-                                        <th>Celular</th>
-                                        <th>Aniversário</th>
-                                        <th>Anjo</th>
-                                        <th>Setores &amp; Cargos</th>
-                                        <th>Ações</th>
-                                    </tr>
-                                </thead>
+                                <thead id="thead-integrantes"></thead>
                                 <tbody id="tbody-integrantes"></tbody>
                             </table>
                         </div>
@@ -177,7 +198,7 @@
                 <!-- 3. SETORES -->
                 <section id="view-setores" class="view-section oculto">
                     <div class="card-header" style="margin-bottom:1.25rem;">
-                        <h2>Setores da MEAC</h2>
+                        <h2 id="heading-setores">Setores</h2>
                         <button id="btn-novo-setor" class="btn btn-primary oculto">+ Novo setor</button>
                     </div>
                     <div id="grid-setores" class="cards-grid"></div>
@@ -186,7 +207,7 @@
                 <!-- 4. ATIVIDADES -->
                 <section id="view-atividades" class="view-section oculto">
                     <div class="card-header" style="margin-bottom:1rem;">
-                        <h2>Atividades</h2>
+                        <h2 id="heading-atividades">Atividades</h2>
                         <button id="btn-nova-atividade" class="btn btn-primary oculto">+ Nova atividade</button>
                     </div>
                     <div class="toolbar">
@@ -199,7 +220,7 @@
                 <section id="view-eventos" class="view-section oculto">
                     <div class="card">
                         <div class="card-header">
-                            <h2>Eventos &amp; Chamada</h2>
+                            <h2 id="heading-eventos">Eventos &amp; Chamada</h2>
                             <button id="btn-novo-evento" class="btn btn-primary">+ Novo evento</button>
                         </div>
                         <div class="toolbar">
@@ -207,52 +228,56 @@
                         </div>
                         <div class="table-wrap">
                             <table>
-                                <thead>
-                                    <tr>
-                                        <th>Atividade</th>
-                                        <th>Data</th>
-                                        <th>Horário</th>
-                                        <th>Presenças</th>
-                                        <th>Ações</th>
-                                    </tr>
-                                </thead>
+                                <thead id="thead-eventos"></thead>
                                 <tbody id="tbody-eventos"></tbody>
                             </table>
                         </div>
                     </div>
                 </section>
 
-                <!-- 6. USUÁRIOS (SOMENTE DIRETORIA) -->
+                <!-- 6. USUÁRIOS -->
                 <section id="view-usuarios" class="view-section oculto">
                     <div class="card">
                         <div class="card-header">
-                            <h2>Usuários &amp; Acessos</h2>
-                            <button id="btn-novo-usuario" class="btn btn-primary">+ Novo usuário</button>
+                            <h2 id="heading-usuarios">Usuários &amp; Acessos</h2>
+                            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                                <button id="btn-vincular-usuario" class="btn btn-outline oculto">Vincular conta existente</button>
+                                <button id="btn-novo-usuario" class="btn btn-primary">+ Novo usuário</button>
+                            </div>
                         </div>
-                        <div class="info-box">
-                            Apenas quem precisa operar o sistema precisa de um usuário. Para conceder permissão de <strong>Diretoria</strong> ou <strong>Coordenador</strong>, vincule o usuário a um Integrante e defina o setor/cargo na aba <strong>Integrantes</strong>.
-                        </div>
+                        <div id="usuarios-info-box" class="info-box"></div>
                         <div class="toolbar">
-                            <input type="text" id="filtro-usr-busca" placeholder="Buscar por usuário, e-mail ou integrante...">
+                            <input type="text" id="filtro-usr-busca" placeholder="Buscar por usuário, e-mail ou vínculo...">
                         </div>
                         <div class="table-wrap">
                             <table>
-                                <thead>
-                                    <tr>
-                                        <th>Usuário</th>
-                                        <th>Integrante vinculado</th>
-                                        <th>Acesso / Cargos</th>
-                                        <th>Status</th>
-                                        <th>Ações</th>
-                                    </tr>
-                                </thead>
+                                <thead id="thead-usuarios"></thead>
                                 <tbody id="tbody-usuarios"></tbody>
                             </table>
                         </div>
                     </div>
                 </section>
 
-                <!-- 7. ABA PERSONALIZADA (DINÂMICA) -->
+                <!-- 7. CARGOS -->
+                <section id="view-cargos" class="view-section oculto">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 id="heading-cargos">Cargos &amp; Permissões</h2>
+                            <button id="btn-novo-cargo" class="btn btn-primary">+ Novo cargo</button>
+                        </div>
+                        <div id="cargos-info-box" class="info-box">
+                            Crie cargos personalizados e defina exatamente o que cada papel pode administrar nesta organização.
+                        </div>
+                        <div id="grid-cargos" class="cards-grid"></div>
+                    </div>
+                </section>
+
+                <!-- 8. CONFIGURAÇÕES DA ORGANIZAÇÃO -->
+                <section id="view-configuracoes" class="view-section oculto">
+                    <div id="config-container"></div>
+                </section>
+
+                <!-- 9. ABA PERSONALIZADA (DINÂMICA) -->
                 <section id="view-custom" class="view-section oculto"></section>
             </main>
         </div>
@@ -272,15 +297,18 @@
     <!-- NOTIFICAÇÕES -->
     <div id="toast-container" class="toast-container"></div>
 
-    <script src="{% static 'integra/js/api.js' %}?v=8"></script>
-    <script src="{% static 'integra/js/utils.js' %}?v=8"></script>
-    <script src="{% static 'integra/js/views/dashboard.js' %}?v=8"></script>
-    <script src="{% static 'integra/js/views/integrantes.js' %}?v=8"></script>
-    <script src="{% static 'integra/js/views/setores.js' %}?v=8"></script>
-    <script src="{% static 'integra/js/views/atividades.js' %}?v=8"></script>
-    <script src="{% static 'integra/js/views/eventos.js' %}?v=8"></script>
-    <script src="{% static 'integra/js/views/abas.js' %}?v=8"></script>
-    <script src="{% static 'integra/js/views/usuarios.js' %}?v=8"></script>
-    <script src="{% static 'integra/js/app.js' %}?v=8"></script>
+    <script>window.INTEGRA_ORG_SLUG = "{{ org_slug|escapejs }}";</script>
+    <script src="{% static 'integra/js/api.js' %}?v=10"></script>
+    <script src="{% static 'integra/js/utils.js' %}?v=10"></script>
+    <script src="{% static 'integra/js/views/dashboard.js' %}?v=10"></script>
+    <script src="{% static 'integra/js/views/integrantes.js' %}?v=10"></script>
+    <script src="{% static 'integra/js/views/setores.js' %}?v=10"></script>
+    <script src="{% static 'integra/js/views/atividades.js' %}?v=10"></script>
+    <script src="{% static 'integra/js/views/eventos.js' %}?v=10"></script>
+    <script src="{% static 'integra/js/views/abas.js' %}?v=10"></script>
+    <script src="{% static 'integra/js/views/usuarios.js' %}?v=10"></script>
+    <script src="{% static 'integra/js/views/cargos.js' %}?v=10"></script>
+    <script src="{% static 'integra/js/views/configuracoes.js' %}?v=10"></script>
+    <script src="{% static 'integra/js/app.js' %}?v=10"></script>
 </body>
 </html>
