@@ -34,6 +34,12 @@ def is_admin_org(user, organizacao):
     )
 
 
+def integrante_e_admin(integrante):
+    return integrante.vinculos_setor.filter(
+        Q(setor__is_diretoria=True) | Q(cargo__is_admin_geral=True)
+    ).exists()
+
+
 def tem_acesso_org(user, organizacao):
     if not _org_liberada(user, organizacao):
         return False

@@ -36,6 +36,7 @@ from .permissions import (
     setores_gerencia_atividades_ids,
     tem_acesso_org,
     usuario_pode_acessar_aba,
+    integrante_e_admin,
 )
 from .presets import aplicar_preset_organizacao
 from .serializers import (
@@ -305,6 +306,11 @@ class IntegranteViewSet(OrganizacaoViewMixin, viewsets.ModelViewSet):
     search_fields = ['nome', 'email', 'celular']
     ordering_fields = ['id', 'nome', 'data_aniversario']
 
+    def get_permissions(self):
+        if self.action == 'destroy':
+            return [IsAdminOrganizacao()]
+        return super().get_permissions()
+
     def get_queryset(self):
         return (
             Integrante.objects
@@ -383,6 +389,9 @@ class UsuarioViewSet(OrganizacaoViewMixin, viewsets.ModelViewSet):
             raise ValidationError('Você não pode remover o próprio usuário logado.')
         if instance.is_superuser and not self.request.user.is_superuser:
             raise PermissionDenied('Apenas superusuários podem desvincular um superusuário.')
+
+        if is_admin_org(instance, self.organizacao) and not is_admin_org(self.request.user, self.organizacao):
+            raise PermissionDenied('Apenas a administração pode remover a conta de um administrador.')
 
         Integrante.objects.filter(organizacao=self.organizacao, usuario=instance).update(usuario=None)
         em_outra_org = Integrante.objects.filter(usuario=instance).exists()

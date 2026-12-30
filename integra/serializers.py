@@ -16,7 +16,11 @@ from .models import (
     Organizacao,
     Setor,
 )
-from .permissions import is_admin_org, usuario_pode_editar_aba
+from .permissions import (
+    is_admin_org, 
+    usuario_pode_editar_aba,
+    integrante_e_admin,
+)
 
 _NAO_ENVIADO = object()
 HEX_RE = re.compile(r'^#[0-9A-Fa-f]{6}$')
@@ -503,6 +507,9 @@ class UsuarioOrgSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError('Este integrante não pertence a esta organização.')
         if integrante.usuario_id and (self.instance is None or integrante.usuario_id != self.instance.id):
             raise serializers.ValidationError('Este integrante já está vinculado a outro usuário.')
+        request = self.context.get('request')
+        if integrante_e_admin(integrante) and not is_admin_org(request.user, org):
+            raise PermissionDenied('Apenas a administração pode vincular contas a um administrador.')
         return integrante
 
     def validate(self, attrs):
@@ -522,6 +529,8 @@ class UsuarioOrgSerializer(serializers.ModelSerializer):
                 raise PermissionDenied(
                     'Esta conta também é usada em outra organização; apenas superusuários podem alterar dados globais de login.'
                 )
+            if is_admin_org(self.instance, org) and not is_admin_org(request.user, org):
+                raise PermissionDenied('Apenas a administração pode alterar a conta de um administrador.')
         return attrs
 
     def create(self, validated_data):
