@@ -1,3 +1,4 @@
+import re
 from django.contrib.auth.models import User
 from django.db import transaction
 from rest_framework import serializers
@@ -6,16 +7,237 @@ from rest_framework.exceptions import PermissionDenied
 from .models import (
     AbaPersonalizada,
     Atividade,
-    CargoSetor,
+    Cargo,
+    ConfigOrganizacao,
+    ConfigPlataforma,
     Evento,
     Integrante,
     MembroSetor,
+    Organizacao,
     Setor,
 )
-from .permissions import is_diretoria, usuario_pode_editar_aba
+from .permissions import is_admin_org, usuario_pode_editar_aba
 
 _NAO_ENVIADO = object()
-CARGOS_VALIDOS_ABA = {'COORDENADOR', 'TRABALHADOR'}
+HEX_RE = re.compile(r'^#[0-9A-Fa-f]{6}$')
+
+
+def _build_media_url(field, context):
+    if not field:
+        return None
+    request = context.get('request')
+    return request.build_absolute_uri(field.url) if request else field.url
+
+
+class ConfigPlataformaSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ConfigPlataforma
+        fields = [
+            'id',
+            'nome_plataforma',
+            'subtitulo',
+            'descricao',
+            'logo',
+            'simbolo',
+            'cor_primaria',
+            'cor_secundaria',
+            'cor_destaque',
+        ]
+        read_only_fields = ['id']
+
+
+class OrganizacaoPublicaSerializer(serializers.ModelSerializer):
+    nome_sistema = serializers.SerializerMethodField()
+    subtitulo = serializers.SerializerMethodField()
+    tagline = serializers.SerializerMethodField()
+    logo = serializers.SerializerMethodField()
+    simbolo = serializers.SerializerMethodField()
+    cor_primaria = serializers.SerializerMethodField()
+    cor_secundaria = serializers.SerializerMethodField()
+    cor_destaque = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Organizacao
+        fields = [
+            'id',
+            'nome',
+            'slug',
+            'ordem_landing',
+            'nome_sistema',
+            'subtitulo',
+            'tagline',
+            'logo',
+            'simbolo',
+            'cor_primaria',
+            'cor_secundaria',
+            'cor_destaque',
+        ]
+
+    def _cfg(self, obj):
+        return getattr(obj, 'config', None)
+
+    def get_nome_sistema(self, obj):
+        cfg = self._cfg(obj)
+        return cfg.nome_sistema if cfg else 'Integra'
+
+    def get_subtitulo(self, obj):
+        cfg = self._cfg(obj)
+        return cfg.subtitulo if cfg else ''
+
+    def get_tagline(self, obj):
+        cfg = self._cfg(obj)
+        return cfg.tagline if cfg else ''
+
+    def get_logo(self, obj):
+        cfg = self._cfg(obj)
+        return _build_media_url(cfg.logo, self.context) if cfg else None
+
+    def get_simbolo(self, obj):
+        cfg = self._cfg(obj)
+        return _build_media_url(cfg.simbolo, self.context) if cfg else None
+
+    def get_cor_primaria(self, obj):
+        cfg = self._cfg(obj)
+        return cfg.cor_primaria if cfg else '#0077b6'
+
+    def get_cor_secundaria(self, obj):
+        cfg = self._cfg(obj)
+        return cfg.cor_secundaria if cfg else '#6b5ba6'
+
+    def get_cor_destaque(self, obj):
+        cfg = self._cfg(obj)
+        return cfg.cor_destaque if cfg else '#f27d0c'
+
+
+class OrganizacaoAdminSerializer(OrganizacaoPublicaSerializer):
+    class Meta(OrganizacaoPublicaSerializer.Meta):
+        fields = OrganizacaoPublicaSerializer.Meta.fields + [
+            'ativa',
+            'visivel_na_landing',
+            'preset_inicial',
+            'criada_em',
+        ]
+        read_only_fields = ['criada_em']
+
+
+class ConfigOrganizacaoSerializer(serializers.ModelSerializer):
+    organizacao_id = serializers.IntegerField(source='organizacao.id', read_only=True)
+    organizacao_nome = serializers.CharField(source='organizacao.nome', required=False)
+    organizacao_slug = serializers.CharField(source='organizacao.slug', read_only=True)
+    visivel_na_landing = serializers.BooleanField(source='organizacao.visivel_na_landing', required=False)
+
+    class Meta:
+        model = ConfigOrganizacao
+        fields = [
+            'organizacao_id',
+            'organizacao_nome',
+            'organizacao_slug',
+            'visivel_na_landing',
+            'nome_sistema',
+            'subtitulo',
+            'tagline',
+            'descricao_inicio',
+            'logo',
+            'simbolo',
+            'cor_primaria',
+            'cor_secundaria',
+            'cor_destaque',
+            'paleta_cores',
+            'rotulos',
+            'modulos_ativos',
+            'campos_extras_schema',
+        ]
+
+    def validate_paleta_cores(self, value):
+        if not isinstance(value, list):
+            raise serializers.ValidationError('A paleta deve ser uma lista de cores.')
+        for item in value:
+            if not isinstance(item, dict) or not HEX_RE.match(str(item.get('hex', ''))):
+                raise serializers.ValidationError('Cada cor precisa ter "hex" válido (ex.: #0077b6).')
+        return value
+
+    def validate_rotulos(self, value):
+        if not isinstance(value, dict):
+            raise serializers.ValidationError('Rótulos deve ser um objeto JSON.')
+        return value
+
+    def validate_modulos_ativos(self, value):
+        if not isinstance(value, dict):
+            raise serializers.ValidationError('Módulos ativos deve ser um objeto JSON.')
+        return value
+
+    def validate_campos_extras_schema(self, value):
+        if not isinstance(value, list):
+            raise serializers.ValidationError('O schema de campos extras deve ser uma lista.')
+        return value
+
+    def update(self, instance, validated_data):
+        org_data = validated_data.pop('organizacao', {})
+        if org_data:
+            org = instance.organizacao
+            campos = []
+            if 'nome' in org_data:
+                org.nome = org_data['nome']
+                campos.append('nome')
+            if 'visivel_na_landing' in org_data:
+                org.visivel_na_landing = org_data['visivel_na_landing']
+                campos.append('visivel_na_landing')
+            if campos:
+                org.save(update_fields=campos)
+        return super().update(instance, validated_data)
+
+
+class CargoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Cargo
+        fields = [
+            'id',
+            'nome',
+            'slug',
+            'descricao',
+            'is_admin_geral',
+            'pode_gerenciar_atividades',
+            'pode_gerenciar_abas',
+            'pode_gerenciar_usuarios',
+            'ordem',
+        ]
+        read_only_fields = ['id', 'slug']
+
+    def validate_nome(self, value):
+        org = self.context['organizacao']
+        qs = Cargo.objects.filter(organizacao=org, nome__iexact=value.strip())
+        if self.instance:
+            qs = qs.exclude(pk=self.instance.pk)
+        if qs.exists():
+            raise serializers.ValidationError('Já existe um cargo com esse nome nesta organização.')
+        return value.strip()
+
+
+class SetorSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Setor
+        fields = ['id', 'nome', 'descricao', 'is_diretoria']
+
+    def validate_nome(self, value):
+        org = self.context['organizacao']
+        qs = Setor.objects.filter(organizacao=org, nome__iexact=value.strip())
+        if self.instance:
+            qs = qs.exclude(pk=self.instance.pk)
+        if qs.exists():
+            raise serializers.ValidationError('Já existe um setor com esse nome nesta organização.')
+        return value.strip()
+
+
+class AtividadeSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Atividade
+        fields = ['id', 'nome', 'descricao', 'setores', 'dados_extras']
+
+    def validate_setores(self, setores):
+        org = self.context['organizacao']
+        if any(s.organizacao_id != org.id for s in setores):
+            raise serializers.ValidationError('Todos os setores devem pertencer a esta organização.')
+        return setores
 
 
 class AbaPersonalizadaSerializer(serializers.ModelSerializer):
@@ -33,7 +255,7 @@ class AbaPersonalizadaSerializer(serializers.ModelSerializer):
             'ordem',
             'ativa',
             'acesso_publico',
-            'somente_cargos_permitidos',
+            'somente_admin',
             'cargos_permitidos',
             'setores_permitidos',
             'configuracoes',
@@ -45,15 +267,20 @@ class AbaPersonalizadaSerializer(serializers.ModelSerializer):
 
     def get_pode_editar(self, obj):
         request = self.context.get('request')
-        return bool(request and usuario_pode_editar_aba(request.user, obj))
+        org = self.context.get('organizacao')
+        return bool(request and org and usuario_pode_editar_aba(request.user, org, obj))
 
-    def validate_cargos_permitidos(self, value):
-        if not isinstance(value, list):
-            raise serializers.ValidationError('Informe uma lista de cargos.')
-        invalidos = [c for c in value if c not in CARGOS_VALIDOS_ABA]
-        if invalidos:
-            raise serializers.ValidationError(f'Cargo(s) inválido(s): {", ".join(invalidos)}.')
-        return list(dict.fromkeys(value))
+    def validate_cargos_permitidos(self, cargos):
+        org = self.context['organizacao']
+        if any(c.organizacao_id != org.id for c in cargos):
+            raise serializers.ValidationError('Todos os cargos devem pertencer a esta organização.')
+        return cargos
+
+    def validate_setores_permitidos(self, setores):
+        org = self.context['organizacao']
+        if any(s.organizacao_id != org.id for s in setores):
+            raise serializers.ValidationError('Todos os setores devem pertencer a esta organização.')
+        return setores
 
     def validate_configuracoes(self, value):
         if not isinstance(value, dict):
@@ -65,16 +292,21 @@ class AbaPersonalizadaSerializer(serializers.ModelSerializer):
 
     def validate(self, attrs):
         inst = self.instance
-        acesso_publico = attrs.get('acesso_publico', getattr(inst, 'acesso_publico', False))
-        somente_dir = attrs.get(
-            'somente_cargos_permitidos',
-            getattr(inst, 'somente_cargos_permitidos', False),
-        )
-        cargos = attrs.get('cargos_permitidos', getattr(inst, 'cargos_permitidos', []))
-
+        org = self.context['organizacao']
         request = self.context.get('request')
-        if attrs.get('somente_cargos_permitidos') and request and not is_diretoria(request.user):
-            raise PermissionDenied('Apenas a Diretoria pode criar ou marcar uma aba como "Somente Diretoria".')
+
+        acesso_publico = attrs.get('acesso_publico', getattr(inst, 'acesso_publico', False))
+        somente_admin = attrs.get('somente_admin', getattr(inst, 'somente_admin', False))
+
+        if attrs.get('somente_admin') and request and not is_admin_org(request.user, org):
+            raise PermissionDenied('Apenas a administração pode marcar uma aba como restrita à administração.')
+
+        if 'cargos_permitidos' in attrs:
+            tem_cargos = len(attrs['cargos_permitidos']) > 0
+        elif inst is not None:
+            tem_cargos = inst.cargos_permitidos.exists()
+        else:
+            tem_cargos = False
 
         if 'setores_permitidos' in attrs:
             tem_setores = len(attrs['setores_permitidos']) > 0
@@ -83,37 +315,25 @@ class AbaPersonalizadaSerializer(serializers.ModelSerializer):
         else:
             tem_setores = False
 
-        if not acesso_publico and not somente_dir and not cargos and not tem_setores:
+        if not acesso_publico and not somente_admin and not tem_cargos and not tem_setores:
             raise serializers.ValidationError(
-                'Defina quem pode acessar: marque "Todos os usuários", "Somente Diretoria" ou selecione ao menos um cargo/setor.'
+                'Defina quem pode acessar: marque "Todos os usuários", "Somente Administração" ou selecione ao menos um cargo/setor.'
             )
         return attrs
 
 
 class MembroSetorSerializer(serializers.ModelSerializer):
     setor_nome = serializers.CharField(source='setor.nome', read_only=True)
-    cargo_display = serializers.CharField(source='get_cargo_display', read_only=True)
+    cargo_nome = serializers.CharField(source='cargo.nome', read_only=True)
 
     class Meta:
         model = MembroSetor
-        fields = ['id', 'setor', 'setor_nome', 'cargo', 'cargo_display']
+        fields = ['id', 'setor', 'setor_nome', 'cargo', 'cargo_nome']
 
 
 class MembroSetorWriteSerializer(serializers.Serializer):
     setor = serializers.PrimaryKeyRelatedField(queryset=Setor.objects.all())
-    cargo = serializers.ChoiceField(choices=CargoSetor.choices, default=CargoSetor.TRABALHADOR)
-
-
-class SetorSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Setor
-        fields = ['id', 'nome', 'descricao', 'is_diretoria']
-
-
-class AtividadeSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Atividade
-        fields = '__all__'
+    cargo = serializers.PrimaryKeyRelatedField(queryset=Cargo.objects.all())
 
 
 class IntegranteSerializer(serializers.ModelSerializer):
@@ -136,28 +356,41 @@ class IntegranteSerializer(serializers.ModelSerializer):
             'vinculos',
             'usuario',
             'usuario_username',
+            'dados_extras',
         )
         read_only_fields = ('usuario', 'setores')
 
+    def validate_anjo(self, anjo):
+        if anjo and anjo.organizacao_id != self.context['organizacao'].id:
+            raise serializers.ValidationError('O anjo/mentor deve pertencer a esta organização.')
+        return anjo
+
     def validate_vinculos(self, value):
+        org = self.context['organizacao']
         vistos = set()
         for item in value:
-            sid = item['setor'].id
-            if sid in vistos:
+            setor, cargo = item['setor'], item['cargo']
+            if setor.organizacao_id != org.id:
+                raise serializers.ValidationError(f'O setor "{setor.nome}" não pertence a esta organização.')
+            if cargo.organizacao_id != org.id:
+                raise serializers.ValidationError(f'O cargo "{cargo.nome}" não pertence a esta organização.')
+            if setor.id in vistos:
                 raise serializers.ValidationError('Não repita o mesmo setor para o mesmo integrante.')
-            vistos.add(sid)
+            vistos.add(setor.id)
         return value
 
     def validate(self, data):
+        org = self.context['organizacao']
+        request = self.context.get('request')
+
         if 'vinculos' in data:
-            request = self.context.get('request')
-            novos = {(v['setor'].id, v['cargo']) for v in data['vinculos']}
+            novos = {(v['setor'].id, v['cargo'].id) for v in data['vinculos']}
             atuais = (
-                set(self.instance.vinculos_setor.values_list('setor_id', 'cargo'))
+                set(self.instance.vinculos_setor.values_list('setor_id', 'cargo_id'))
                 if self.instance else set()
             )
-            if novos != atuais and request and not is_diretoria(request.user):
-                raise PermissionDenied('Apenas a Diretoria pode alterar setores ou cargos de integrantes.')
+            if novos != atuais and request and not is_admin_org(request.user, org):
+                raise PermissionDenied('Apenas a administração pode alterar setores ou cargos.')
 
         if 'atividades' in data:
             if 'vinculos' in data:
@@ -167,32 +400,30 @@ class IntegranteSerializer(serializers.ModelSerializer):
             else:
                 setores_integrante = set()
 
-            atividades_invalidas = []
+            invalidas = []
             for atividade in data['atividades']:
+                if atividade.organizacao_id != org.id:
+                    invalidas.append(f'{atividade.nome} (outra organização)')
+                    continue
                 setores_atividade = set(atividade.setores.values_list('id', flat=True))
-                if not setores_integrante.intersection(setores_atividade):
-                    atividades_invalidas.append(atividade.nome)
+                if setores_atividade and not setores_integrante.intersection(setores_atividade):
+                    invalidas.append(atividade.nome)
 
-            if atividades_invalidas:
+            if invalidas:
                 raise serializers.ValidationError({
-                    'atividades': (
-                        f'O integrante não pertence a nenhum setor permitido para: '
-                        f'{", ".join(atividades_invalidas)}.'
-                    )
+                    'atividades': f'Atividades inválidas para os setores do integrante: {", ".join(invalidas)}.'
                 })
 
         return data
 
     def _sincronizar_vinculos(self, integrante, vinculos):
         desejados = {v['setor'].id: v['cargo'] for v in vinculos}
-        # 1. Cria/atualiza primeiro (preserva atividades mistas ao trocar de setor)
         for setor_id, cargo in desejados.items():
             MembroSetor.objects.update_or_create(
                 integrante=integrante,
                 setor_id=setor_id,
                 defaults={'cargo': cargo},
             )
-        # 2. Remove os que saíram (dispara post_delete -> limpa atividades incompatíveis)
         MembroSetor.objects.filter(integrante=integrante).exclude(setor_id__in=desejados.keys()).delete()
 
     def create(self, validated_data):
@@ -220,7 +451,7 @@ class IntegranteSerializer(serializers.ModelSerializer):
         return instance
 
 
-class UsuarioSerializer(serializers.ModelSerializer):
+class UsuarioOrgSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, required=False, min_length=6)
     integrante_id = serializers.PrimaryKeyRelatedField(
         queryset=Integrante.objects.all(),
@@ -228,7 +459,8 @@ class UsuarioSerializer(serializers.ModelSerializer):
         required=False,
         allow_null=True,
     )
-    integrante_nome = serializers.CharField(source='integrante.nome', read_only=True, default=None)
+    integrante_nome = serializers.SerializerMethodField()
+    compartilhado = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -241,29 +473,67 @@ class UsuarioSerializer(serializers.ModelSerializer):
             'password',
             'integrante_id',
             'integrante_nome',
+            'compartilhado',
         ]
-        read_only_fields = ['id', 'is_superuser', 'integrante_nome']
+        read_only_fields = ['id', 'is_superuser', 'integrante_nome', 'compartilhado']
+
+    def _integrante_na_org(self, user):
+        org = self.context['organizacao']
+        return Integrante.objects.filter(organizacao=org, usuario=user).first()
+
+    def get_integrante_nome(self, obj):
+        i = self._integrante_na_org(obj)
+        return i.nome if i else None
+
+    def get_compartilhado(self, obj):
+        org = self.context['organizacao']
+        return Integrante.objects.filter(usuario=obj).exclude(organizacao=org).exists()
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        i = self._integrante_na_org(instance)
+        data['integrante_id'] = i.id if i else None
+        return data
 
     def validate_integrante_id(self, integrante):
         if integrante is None:
             return None
+        org = self.context['organizacao']
+        if integrante.organizacao_id != org.id:
+            raise serializers.ValidationError('Este integrante não pertence a esta organização.')
         if integrante.usuario_id and (self.instance is None or integrante.usuario_id != self.instance.id):
             raise serializers.ValidationError('Este integrante já está vinculado a outro usuário.')
         return integrante
 
-    def create(self, validated_data):
-        password = validated_data.pop('password', None)
-        integrante = validated_data.pop('integrante_obj', None)
-        if not password:
-            raise serializers.ValidationError({'password': 'Informe uma senha (mínimo 6 caracteres).'})
+    def validate(self, attrs):
+        request = self.context.get('request')
+        org = self.context['organizacao']
 
+        if self.instance is None:
+            if not attrs.get('password'):
+                raise serializers.ValidationError({'password': 'Informe uma senha (mínimo 6 caracteres).'})
+            if not attrs.get('integrante_obj'):
+                raise serializers.ValidationError({'integrante_id': 'Vincule o novo usuário a um integrante desta organização.'})
+        elif request and not request.user.is_superuser:
+            if self.instance.is_superuser:
+                raise PermissionDenied('Apenas superusuários podem alterar contas de superusuário.')
+            campos_globais = {'username', 'email', 'password', 'is_active'}
+            if self.get_compartilhado(self.instance) and campos_globais.intersection(attrs.keys()):
+                raise PermissionDenied(
+                    'Esta conta também é usada em outra organização; apenas superusuários podem alterar dados globais de login.'
+                )
+        return attrs
+
+    def create(self, validated_data):
+        password = validated_data.pop('password')
+        integrante = validated_data.pop('integrante_obj')
         user = User.objects.create_user(password=password, **validated_data)
-        if integrante:
-            integrante.usuario = user
-            integrante.save(update_fields=['usuario'])
+        integrante.usuario = user
+        integrante.save(update_fields=['usuario'])
         return user
 
     def update(self, instance, validated_data):
+        org = self.context['organizacao']
         password = validated_data.pop('password', None)
         integrante = validated_data.pop('integrante_obj', _NAO_ENVIADO)
 
@@ -274,7 +544,7 @@ class UsuarioSerializer(serializers.ModelSerializer):
         instance.save()
 
         if integrante is not _NAO_ENVIADO:
-            Integrante.objects.filter(usuario=instance).update(usuario=None)
+            Integrante.objects.filter(organizacao=org, usuario=instance).update(usuario=None)
             if integrante is not None:
                 integrante.usuario = instance
                 integrante.save(update_fields=['usuario'])
@@ -284,26 +554,31 @@ class UsuarioSerializer(serializers.ModelSerializer):
 class EventoSerializer(serializers.ModelSerializer):
     class Meta:
         model = Evento
-        fields = '__all__'
+        fields = ['id', 'atividade', 'data', 'horario', 'presentes', 'dados_extras']
+
+    def validate_atividade(self, atividade):
+        if atividade.organizacao_id != self.context['organizacao'].id:
+            raise serializers.ValidationError('A atividade deve pertencer a esta organização.')
+        return atividade
 
     def validate(self, data):
+        org = self.context['organizacao']
         if 'presentes' in data:
             atividade = data.get('atividade') or (self.instance.atividade if self.instance else None)
-            if atividade:
-                setores_atividade = set(atividade.setores.values_list('id', flat=True))
+            setores_atividade = set(atividade.setores.values_list('id', flat=True)) if atividade else set()
+            invalidos = []
+
+            for integrante in data['presentes']:
+                if integrante.organizacao_id != org.id:
+                    invalidos.append(f'{integrante.nome} (outra organização)')
+                    continue
                 if setores_atividade:
-                    invalidos = []
-                    for integrante in data['presentes']:
-                        setores_integrante = set(integrante.setores.values_list('id', flat=True))
-                        if not setores_integrante.intersection(setores_atividade):
-                            invalidos.append(integrante.nome)
+                    setores_integrante = set(integrante.setores.values_list('id', flat=True))
+                    if not setores_integrante.intersection(setores_atividade):
+                        invalidos.append(integrante.nome)
 
-                    if invalidos:
-                        raise serializers.ValidationError({
-                            'presentes': (
-                                f'Os seguintes integrantes não pertencem a nenhum setor da atividade '
-                                f'"{atividade.nome}": {", ".join(invalidos)}.'
-                            )
-                        })
-
-        return data
+            if invalidos:
+                raise serializers.ValidationError({
+                    'presentes': f'Participantes inválidos para este evento: {", ".join(invalidos)}.'
+                })
+        return data 

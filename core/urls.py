@@ -14,22 +14,26 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
+from django.conf import settings
+from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import path, include
+from django.urls import include, path
+from django.views.generic import TemplateView
 from drf_spectacular.views import (
     SpectacularAPIView,
-    SpectacularSwaggerView,
     SpectacularRedocView,
+    SpectacularSwaggerView,
 )
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
     TokenRefreshView,
 )
-from django.views.generic import TemplateView
 
+from integra.views import AppOrganizacaoView
 
 urlpatterns = [
-    path('', TemplateView.as_view(template_name='integra/index.html'), name='home'),
+    path('', TemplateView.as_view(template_name='integra/landing.html'), name='landing'),
+    path('app/<slug:org_slug>/', AppOrganizacaoView.as_view(), name='app-org'),
     path('admin/', admin.site.urls),
     path('api/', include('integra.urls')),
 
@@ -42,3 +46,6 @@ urlpatterns = [
     path('api/docs/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),
     path('api/redoc/', SpectacularRedocView.as_view(url_name='schema'), name='redoc'),
 ]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
