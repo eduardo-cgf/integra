@@ -441,6 +441,27 @@ function estadoVazio(texto, idBotao) {
             onclick="document.getElementById('${idBotao}').click()">${esc(botao.textContent)}</button>`;
 }
 
+function confirmar(mensagem, textoBotao = 'Excluir') {
+    return new Promise((resolve) => {
+        const dialogo = document.createElement('dialog');
+        dialogo.className = 'confirmacao';
+        dialogo.innerHTML = `
+            <form method="dialog">
+                <p>${esc(mensagem)}</p>
+                <div class="modal-actions">
+                    <button class="btn btn-outline" value="nao" autofocus>Cancelar</button>
+                    <button class="btn btn-danger-outline" value="sim">${esc(textoBotao)}</button>
+                </div>
+            </form>`;
+        dialogo.addEventListener('close', () => {
+            dialogo.remove();
+            resolve(dialogo.returnValue === 'sim');
+        });
+        document.body.appendChild(dialogo);
+        dialogo.showModal();
+    });
+}
+
 async function comBotaoOcupado(botao, acao) {
     const texto = botao.textContent;
     botao.disabled = true;

@@ -276,8 +276,8 @@ function abrirModalIntegrante(id = null) {
 }
 
 async function excluirIntegrante(id) {
-    const item = state.integrantes.find((i) => i.id === id);
-    if (!confirm(`Deseja realmente excluir "${item?.nome}"?`)) return;
+    const n = state.eventos.filter((e) => (e.presentes || []).includes(id)).length;
+    if (!await confirmar(`Excluir "${item?.nome}"? Os vínculos e ${n} registro(s) de presença serão apagados.`)) return;
     try {
         await Api.request(`/api/integrantes/${id}/`, { method: 'DELETE' });
         showToast(`${rotulo('integrante')} excluído.`, 'success');

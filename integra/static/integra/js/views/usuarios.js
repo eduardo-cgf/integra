@@ -212,7 +212,7 @@ async function excluirUsuario(id) {
     const item = state.usuarios.find((u) => u.id === id);
     const acao = item?.compartilhado ? 'desvincular desta organização' : 'excluir';
     const rInt = rotulo('integrante');
-    if (!confirm(`Deseja ${acao} o usuário "${item?.username}"? O ${rInt.toLowerCase()} NÃO será apagado.`)) return;
+    if (!await confirmar(`Deseja ${acao} o usuário "${item?.username}"? O ${rInt.toLowerCase()} NÃO será apagado.`, item?.compartilhado ? 'Desvincular' : 'Excluir')) return;
     try {
         await Api.request(`/api/usuarios/${id}/`, { method: 'DELETE' });
         showToast(item?.compartilhado ? 'Usuário desvinculado.' : 'Usuário excluído.', 'success');

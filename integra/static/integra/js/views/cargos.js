@@ -128,7 +128,7 @@ function abrirModalCargo(id = null) {
 
 async function excluirCargo(id) {
     const item = state.cargos.find((c) => c.id === id);
-    if (!confirm(`Deseja excluir o cargo "${item?.nome}"?`)) return;
+    if (!await confirmar(`Excluir o cargo "${item?.nome}"?`)) return;
     try {
         await Api.request(`/api/cargos/${id}/`, { method: 'DELETE' });
         showToast('Cargo excluído.', 'success');

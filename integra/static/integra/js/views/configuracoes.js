@@ -222,7 +222,7 @@ function renderConfiguracoes() {
     });
 
     const removerMidia = async (campo) => {
-        if (!confirm(`Remover ${campo === 'logo' ? 'a logo' : 'o símbolo'} atual?`)) return;
+        if (!await confirmar(`Remover ${campo === 'logo' ? 'a logo' : 'o símbolo'} atual?`, 'Remover')) return;
         try {
             const updated = await Api.request('/api/config/', {
                 method: 'PATCH',

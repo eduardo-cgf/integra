@@ -105,8 +105,8 @@ function abrirModalSetor(id = null) {
 }
 
 async function excluirSetor(id) {
-    const item = state.setores.find((s) => s.id === id);
-    if (!confirm(`Deseja excluir "${item?.nome}"?`)) return;
+    const abertas = state.atividades.filter((a) => a.setores?.length === 1 && a.setores[0] === id).length;
+    if (!await confirmar(`Excluir "${item?.nome}"? Os vínculos das pessoas serão removidos e ${abertas} atividade(s) ficarão abertas a todos.`)) return;
     try {
         await Api.request(`/api/setores/${id}/`, { method: 'DELETE' });
         showToast(`${rotulo('setor')} excluído.`, 'success');

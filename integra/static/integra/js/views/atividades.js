@@ -118,8 +118,8 @@ function abrirModalAtividade(id = null) {
 }
 
 async function excluirAtividade(id) {
-    const item = state.atividades.find((a) => a.id === id);
-    if (!confirm(`Deseja excluir "${item?.nome}"?`)) return;
+    const n = state.eventos.filter((e) => e.atividade === id).length;
+    if (!await confirmar(`Excluir "${item?.nome}"? Isso apaga também ${n} evento(s) e suas presenças.`)) return;
     try {
         await Api.request(`/api/atividades/${id}/`, { method: 'DELETE' });
         showToast(`${rotulo('atividade')} excluída.`, 'success');

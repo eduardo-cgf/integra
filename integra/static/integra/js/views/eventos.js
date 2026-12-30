@@ -223,7 +223,8 @@ function abrirModalChamada(eventoId) {
 }
 
 async function excluirEvento(id) {
-    if (!confirm(`Deseja excluir este ${rotulo('evento').toLowerCase()} e sua lista de presença?`)) return;
+    const n = state.eventos.find((e) => e.id === id)?.presentes?.length || 0;
+    if (!await confirmar(`Excluir este item da agenda? A lista de presença (${n}) será apagada.`)) return;
     try {
         await Api.request(`/api/eventos/${id}/`, { method: 'DELETE' });
         showToast(`${rotulo('evento')} excluído.`, 'success');

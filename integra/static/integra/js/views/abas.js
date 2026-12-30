@@ -351,7 +351,7 @@ function abrirModalNovaAba(id = null) {
 
 async function excluirAba(id) {
     const item = state.abas.find((a) => a.id === id);
-    if (!confirm(`Deseja excluir a aba "${item?.nome}"?`)) return;
+    if (!await confirmar(`Excluir a aba "${item?.nome}"?`)) return;
     try {
         await Api.request(`/api/abas/${id}/`, { method: 'DELETE' });
         showToast('Aba excluída.', 'success');
